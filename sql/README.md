@@ -9,7 +9,7 @@ Każdy dział został rozbity na pojedyncze zagadnienie i składa się ze **wzor
 2. [Podstawowe filtrowanie (`WHERE`)](#2-podstawowe-filtrowanie-where)
 3. [Łączenie warunków (`AND`, `OR`, `NOT`)](#3-łączenie-warunków-and-or-not)
 4. [Porównywanie tekstów (`LIKE`, `LEFT`, `RIGHT`)](#4-porównywanie-tekstów-like-left-right)
-5. [Sortowanie i ograniczanie wyników (`ORDER BY`, `LIMIT`, `RAND()`)](#5-sortowanie-i-ograniczanie-wyników-order-by-limit-rand)
+5. [Porządkowanie wyników (`ORDER BY`, `LIMIT`, `DISTINCT`, `RAND()`)](#5-porządkowanie-wyników-order-by-limit-distinct-rand)
 6. [Obliczenia w `SELECT` i aliasy (`AS`)](#6-obliczenia-w-select-i-aliasy-as)
 7. [Funkcje agregujące i grupowanie (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP BY`, `HAVING`)](#7-funkcje-agregujące-i-grupowanie-count-sum-avg-min-max-group-by-having)
 8. [Relacje i łączenie tabel (`INNER JOIN`, `LEFT JOIN`)](#8-relacje-i-łączenie-tabel-inner-join-left-join)
@@ -281,19 +281,20 @@ FROM towary;
 > 2. **Zawsze `LIKE`, nigdy `=`!** Zapis `WHERE nazwa = '%farba%'` będzie szukał produktu, który dosłownie nazywa się `%farba%`, i zwróci pustą tabelę.  
 > 3. **Wielkość liter:** W domyślnym kodowaniu w phpMyAdmin (`utf8_polish_ci` / `utf8mb4_general_ci`) operator `LIKE` **nie rozróżnia** wielkości liter (`'k%'` znajdzie zarówno *Kowalski*, jak i *kowalski*).
 
-## 5. Sortowanie i ograniczanie wyników (`ORDER BY`, `LIMIT`, `RAND()`)
+## 5. Porządkowanie wyników (`ORDER BY`, `LIMIT`, `DISTINCT`, `RAND()`)
 
-Domyślnie baza zwraca wiersze w kolejności, w jakiej zostały zapisane. Do ich uporządkowania służy `ORDER BY`, a do ucięcia liczby wyświetlanych wyników — `LIMIT`.
+Domyślnie baza zwraca wszystkie pasujące wiersze (włącznie z powtórzeniami) w kolejności, w jakiej zostały zapisane. Do uporządkowania i oczyszczenia wyniku służą: `ORDER BY`, `LIMIT` oraz `DISTINCT`.
 
 ### Wzór składni
 ```sql
-SELECT kolumna1, kolumna2
+SELECT DISTINCT kolumna1, kolumna2
 FROM nazwa_tabeli
 WHERE warunek
 ORDER BY kolumna2 DESC
 LIMIT 10;
 ```
 
+*   `DISTINCT` – **usuwa duplikaty** (wpisywane zaraz po `SELECT`; każda wartość pojawi się na liście tylko raz).
 *   `ORDER BY kolumna ASC` – sortowanie **rosnąco** (od A do Z, od najmniejszej liczby; jest domyślne, więc `ASC` można pominąć).
 *   `ORDER BY kolumna DESC` – sortowanie **malejąco** (od Z do A, od największej liczby).
 *   `LIMIT n` – ogranicza wynik do `n` pierwszych rekordów.
@@ -337,10 +338,26 @@ ORDER BY RAND()
 LIMIT 2;
 ```
 
+#### Przykład C — usuwanie duplikatów (`DISTINCT`)
+> **Polecenie:**  
+> *„Wybierz z tabeli `pojazdy` **wszystkie marki bez powtórzeń** (unikalne nazwy marek).”*
+
+Co dokładnie przekładamy na kod:
+*   **„bez powtórzeń” / „unikalne” / „niepowtarzające się”** → `SELECT DISTINCT`
+*   **„marki”** → `marka`
+
+```sql
+SELECT DISTINCT marka
+FROM pojazdy;
+```
+
+---
+
 > ⚠️ **Pułapki CKE:**  
 > 1. **Sztywna kolejność klauzul:** `LIMIT` **zawsze** musi stać na samym końcu (po `ORDER BY`), a `ORDER BY` zawsze po `WHERE`. Zamiana miejscami wyrzuci błąd składni.  
 > 2. **Nawiasy w `RAND()`:** `RAND()` to funkcja, więc wymaga pustych nawiasów. Zapis `ORDER BY RAND` bez nawiasów nie zadziała.  
-> 3. **„Najdroższy” / „Najtańszy” bez funkcji agregujących:** Częsty trik CKE — zamiast `MAX()` można posortować malejąco i wziąć `LIMIT 1` (np. `ORDER BY cena DESC LIMIT 1`).
+> 3. **„Najdroższy” / „Najtańszy” bez funkcji agregujących:** Częsty trik CKE — zamiast `MAX()` można posortować malejąco i wziąć `LIMIT 1` (np. `ORDER BY cena DESC LIMIT 1`).  
+> 4. **`DISTINCT` działa na cały wiersz:** Jeśli napiszesz `SELECT DISTINCT id, marka`, to ponieważ każde `id` jest inne, duplikaty marek w ogóle nie znikną. Wypisuj w `SELECT` tylko te kolumny, których powtórzeń chcesz się pozbyć.
 
 ## 6. Obliczenia w `SELECT` i aliasy (`AS`)
 
