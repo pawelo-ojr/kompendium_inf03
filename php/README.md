@@ -1,3 +1,47 @@
+# 🐘 PHP — Kompendium INF.03
+
+Kompletna pigułka wiedzy z języka **PHP** (współpraca z bazą **MySQL / MariaDB**, formularze, sesje, ciasteczka) pod egzamin praktyczny **INF.03**.  
+Każdy dział został rozbity na pojedyncze zagadnienie i składa się ze **wzoru składni**, **analizy prawdziwych poleceń CKE** (jak przełożyć tekst zadania na kod) oraz **najczęstszych pułapek**, na których można stracić punkty.
+
+### Spis treści
+0. [Krok po kroku: uruchamianie PHP w XAMPP, folder `htdocs` i oddawanie pracy](#0-krok-po-kroku-uruchamianie-php-w-xampp-folder-htdocs-i-oddawanie-pracy)
+1. [Podstawy PHP (znaczniki, zmienne, wyświetlanie)](#1-podstawy-php-znaczniki-zmienne-wyświetlanie)
+2. [Łączenie z bazą danych (`mysqli_connect`, `mysqli_close`)](#2-łączenie-z-bazą-danych-mysqli_connect-mysqli_close)
+3. [Wykonywanie zapytań `SELECT` i wyświetlanie wyników (`mysqli_query`, `while`)](#3-wykonywanie-zapytań-select-i-wyświetlanie-wyników-mysqli_query-while)
+4. [Formularze i odbieranie danych (`$_POST`, `isset`, `empty`)](#4-formularze-i-odbieranie-danych-_post-isset-empty)
+5. [Przesyłanie danych w linku (`$_GET`)](#5-przesyłanie-danych-w-linku-_get)
+6. [Przekierowania, sesje i ciasteczka (`header`, `$_SESSION`, `$_COOKIE`)](#6-przekierowania-sesje-i-ciasteczka-header-_session-_cookie)
+
+---
+
+## 0. Krok po kroku: uruchamianie PHP w XAMPP, folder `htdocs` i oddawanie pracy
+
+W przeciwieństwie do zwykłego pliku `.html`, kodu PHP przeglądarka **nie potrafi uruchomić sama** — musi go najpierw przetworzyć serwer Apache z pakietu XAMPP. Trzymaj się poniższej kolejności przy każdym arkuszu:
+
+### Krok 1: Uruchomienie serwera (XAMPP)
+1. Otwórz **XAMPP Control Panel**.
+2. Kliknij **Start** przy modułach **Apache** (obsługuje PHP) oraz **MySQL** (obsługuje bazę danych). Oba muszą podświetlić się na zielono.
+
+### Krok 2: Gdzie trzymać pliki strony podczas pisania? (`htdocs`)
+1. Wejdź do folderu **`C:\xampp\htdocs\`** i utwórz tam swój folder roboczy (np. nazwany swoim numerem zdającego albo nazwą zadania, np. `C:\xampp\htdocs\egzamin\`).
+2. Wklej do niego rozpakowane pliki z archiwum (grafiki, ewentualne szablony) i **tam twórz pliki `.php` oraz `.css`**.
+3. Otwórz ten folder w edytorze kodu (np. VS Code).
+
+> ⚠️ **Najczęstszy błąd:** Pisanie plików `.php` bezpośrednio na Pulpicie i próba ich otwarcia dwuklikiem. Apache domyślnie uruchamia PHP **tylko** z folderu `C:\xampp\htdocs\`.
+
+### Krok 3: Uruchamianie strony w przeglądarce i sprawdzanie błędów
+1. Otwórz przeglądarkę i wpisz w pasku adresu:  
+   **`http://localhost/nazwa_twojego_folderu/index.php`** *(albo inna nazwa pliku z arkusza, np. `opony.php`, `lotnisko.php`)*.
+2. Po każdej zmianie w kodzie **zapisz plik (`Ctrl + S`)** i odśwież przeglądarkę (**`F5`** lub twarde odświeżenie **`Ctrl + F5`**, gdy zmieniasz CSS).
+3. 💡 **Wygodny trik przy szukaniu błędów:** Jeśli tabela lub lista nie wyświetla się poprawnie, kliknij prawym przyciskiem myszy na stronie i wybierz **Wyświetl źródło strony (`Ctrl + U`)** (lub otwórz Narzędzia deweloperskie **`F12`**). Zobaczysz tam dokładny kod HTML wygenerowany przez PHP — od razu zauważysz brakujący cudzysłów, niedomknięty `<tr>` albo komunikat błędu ukryty wewnątrz znacznika.
+
+### Krok 4: Zakończenie pracy i oddanie wyników
+1. Kiedy strona działa poprawnie w przeglądarce, **skopiuj wszystkie wymagane pliki** z `C:\xampp\htdocs\nazwa_twojego_folderu\` do swojego folderu z **numerem zdającego na Pulpicie** (razem z `kwerendy.txt`, zrzutami ekranu `import`, `kw1`–`kw5` i grafikami).
+2. Utwórz w folderze plik **`przeglądarka.txt`** z nazwą przeglądarki, w której testowałeś działanie strony (zgodnie z uwagą na końcu arkusza).
+3. Przed oddaniem sprawdź listę plików na ostatniej stronie arkusza — czy żaden plik `.php`, `.css` ani obrazek nie został tylko w `htdocs`.
+
+---
+
 ## 1. Podstawy PHP (znaczniki, zmienne, wyświetlanie)
 
 PHP to język działający **po stronie serwera** (w XAMPP). Przeglądarka nigdy nie widzi kodu PHP — dostaje od serwera wyłącznie gotowy HTML, który PHP wygenerowało.
@@ -80,6 +124,8 @@ Co dokładnie przekładamy na kod:
 > 3. **Wielkość liter w zmiennych:** `$Cena` i `$cena` to dla PHP dwie zupełnie różne zmienne.  
 > 4. **Pojedyncze apostrofy nie czytają zmiennych:** Zapis `echo 'Cena: $cena';` wypisze dosłownie napis `$cena` zamiast liczby. Jeśli wrzucasz zmienną w środek napisu, używaj podwójnych cudzysłowów `"..."`.
 
+---
+
 ## 2. Łączenie z bazą danych (`mysqli_connect`, `mysqli_close`)
 
 Żeby PHP mogło pobrać lub zapisać dane w bazie MySQL (w XAMPP), musi najpierw nawiązać z nią połączenie, a na samym końcu je zamknąć. Na egzaminie INF.03 najprościej i najbezpieczniej korzystać z funkcji **`mysqli_connect()`** oraz **`mysqli_close()`**.
@@ -129,7 +175,12 @@ Co dokładnie przekładamy na kod:
 ---
 
 > ⚠️ **Pułapki CKE:**  
-> 1. **Zapomniane `mysqli_close($polaczenie);`:** CKE prawie zawsze przyznaje osobny punkt za zamknięcie połączenia. Zawsze dopisuj tę linijkę na końcu skryptu. > 2. **Spacja zamiast pustego hasła:** Hasło puste to `""`, a **nie** `" "`. Spacja w środku wyrzuci błąd autoryzacji *Access denied for user 'root'@'localhost'*. > 3. **Literówka w nazwie bazy:** Jeśli w phpMyAdmin nazwałeś bazę `sklep`, a w kodzie wpisałeś `Sklep2`, dostaniesz błąd *Unknown database*. > 4. **Kilka skryptów na jednej stronie:** Jeśli w jednym pliku masz Skrypt 1 i Skrypt 2, najbezpieczniej w każdym z nich osobno otworzyć i zamknąć połączenie — albo otworzyć je raz na górze strony, a `mysqli_close($polaczenie);` wrzucić dopiero w ostatnim skrypcie na dole pliku.
+> 1. **Zapomniane `mysqli_close($polaczenie);`:** CKE prawie zawsze przyznaje osobny punkt za zamknięcie połączenia. Zawsze dopisuj tę linijkę na końcu skryptu.  
+> 2. **Spacja zamiast pustego hasła:** Hasło puste to `""`, a **nie** `" "`. Spacja w środku wyrzuci błąd autoryzacji *Access denied for user 'root'@'localhost'*.  
+> 3. **Literówka w nazwie bazy:** Jeśli w phpMyAdmin nazwałeś bazę `sklep`, a w kodzie wpisałeś `Sklep2`, dostaniesz błąd *Unknown database*.  
+> 4. **Kilka skryptów na jednej stronie:** Jeśli w jednym pliku masz Skrypt 1 i Skrypt 2, najbezpieczniej w każdym z nich osobno otworzyć i zamknąć połączenie — albo otworzyć je raz na górze strony, a `mysqli_close($polaczenie);` wrzucić dopiero w ostatnim skrypcie na dole pliku.
+
+---
 
 ## 3. Wykonywanie zapytań `SELECT` i wyświetlanie wyników (`mysqli_query`, `while`)
 
@@ -179,6 +230,11 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 > **Polecenie:**  
 > *„W tabeli wypełnij wiersze za pomocą skryptu, wyświetlając **`nazwa`** oraz **`cena`** z tabeli `towary` w kolejnych komórkach.”*
 
+Co dokładnie przekładamy na kod:
+*   **„wyświetlając `nazwa` oraz `cena` z tabeli `towary`”** → `$zapytanie = "SELECT nazwa, cena FROM towary;";` (`$wiersz[0]` to `nazwa`, `$wiersz[1]` to `cena`)
+*   **„W tabeli wypełnij wiersze”** → skrypt wstawiamy wewnątrz `<table>...</table>` pod wierszem nagłówkowym `<th>`, a w pętli `while` otwieramy i zamykamy `<tr>...</tr>`
+*   **„w kolejnych komórkach”** → każdą kolumnę z bazy zamykamy w osobnym `<td>...</td>`
+
 ```html
 <table>
     <tr>
@@ -206,6 +262,11 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 > **Polecenie:**  
 > *„Wygeneruj **listę punktowaną**, w której każdy element zawiera **`imie`** i **`nazwisko`** z tabeli `klienci`.”*
 
+Co dokładnie przekładamy na kod:
+*   **„listę punktowaną”** → znacznik `<ul>...</ul>` w HTML na zewnątrz skryptu
+*   **„`imie` i `nazwisko` z tabeli `klienci`”** → `$zapytanie = "SELECT imie, nazwisko FROM klienci;";` (`$wiersz[0]` to `imie`, `$wiersz[1]` to `nazwisko`)
+*   **„każdy element zawiera `imie` i `nazwisko`”** → w pętli `while` wypisujemy `echo "<li>" . $wiersz[0] . " " . $wiersz[1] . "</li>";` *(ze spacją `" "` między imieniem a nazwiskiem)*
+
 ```html
 <ul>
     <?php
@@ -225,6 +286,11 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 #### Przykład C — dodawanie opcji listy rozwijanej (`<option>`)
 > **Polecenie:**  
 > *„Wypełnij listę rozwijaną (`<select>`) **nazwami kształtów** z tabeli `ksztalty`, ustawiając jako wartość opcji jej **`id`**.”*
+
+Co dokładnie przekładamy na kod:
+*   **„Wypełnij listę rozwijaną (`<select>`)”** → znacznik `<select name="ksztalt">...</select>` w HTML na zewnątrz skryptu
+*   **„`id`” oraz „nazwami kształtów z tabeli `ksztalty`”** → `$zapytanie = "SELECT id, ksztalt FROM ksztalty;";` (`$wiersz[0]` to `id`, `$wiersz[1]` to `ksztalt`)
+*   **„ustawiając jako wartość opcji jej `id`, a jako treść nazwę”** → `echo "<option value='" . $wiersz[0] . "'>" . $wiersz[1] . "</option>";`
 
 ```html
 <select name="ksztalt">
@@ -251,6 +317,10 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 > **Polecenie:**  
 > *„Dla każdego rekordu z tabeli `obiekty` wygeneruj obraz, gdzie źródłem (`src`) jest pole **`plik`**, a tekstem alternatywnym (`alt`) pole **`nazwa`**.”*
 
+Co dokładnie przekładamy na kod:
+*   **„pole `plik`” oraz „pole `nazwa` z tabeli `obiekty`”** → `$zapytanie = "SELECT plik, nazwa FROM obiekty;";` (`$wiersz[0]` to `plik`, `$wiersz[1]` to `nazwa`)
+*   **„wygeneruj obraz, gdzie `src` to `plik`, a `alt` to `nazwa`”** → `echo "<img src='" . $wiersz[0] . "' alt='" . $wiersz[1] . "'>";`
+
 ```php
 <?php
     $polaczenie = mysqli_connect("localhost", "root", "", "islandia");
@@ -269,6 +339,11 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 #### Przykład E — generowanie całego bloku (`<div>` z `<h4>`, `<h2>`, `<p>`)
 > **Polecenie:**  
 > *„Dla każdego pojazdu wygeneruj **blok (`<div>`)** z klasą `karta`, zawierający: nagłówek `<h4>` z **`marka`**, nagłówek `<h2>` z **`model`** oraz akapit `<p>` z **`cena`**.”*
+
+Co dokładnie przekładamy na kod:
+*   **„`marka`, `model`, `cena` dla każdego pojazdu”** → `$zapytanie = "SELECT marka, model, cena FROM pojazdy;";` (`$wiersz[0]` to `marka`, `$wiersz[1]` to `model`, `$wiersz[2]` to `cena`)
+*   **„blok (`<div>`) z klasą `karta`”** → na początku pętli `echo "<div class='karta'>";`, a na końcu `echo "</div>";`
+*   **„nagłówek `<h4>` z `marka`, `<h2>` z `model`, akapit `<p>` z `cena`”** → kolejne instrukcje `echo` wewnątrz `<div>` z odpowiednimi indeksami `$wiersz[0]`, `$wiersz[1]`, `$wiersz[2]`
 
 ```php
 <?php
@@ -291,9 +366,12 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 ---
 
 > ⚠️ **Pułapki CKE:**  
-> 1. **Numeracja w `mysqli_fetch_row()` zaczyna się od `0`:** Pierwsza kolumna z `SELECT` to zawsze `$wiersz[0]`, a **nie** `$wiersz[1]`. Jeśli w `SELECT` są 2 kolumny, to masz tylko `$wiersz[0]` i `$wiersz[1]` — użycie `$wiersz[2]` wyrzuci błąd *Undefined array key*. > 2. **Próba użycia nazwy kolumny w `mysqli_fetch_row()`:** Zapis `$wiersz['cena']` przy `mysqli_fetch_row()` **nie zadziała**! Jeśli chcesz używać nazw kolumn, musisz zmienić funkcję na `mysqli_fetch_array()`.  
+> 1. **Numeracja w `mysqli_fetch_row()` zaczyna się od `0`:** Pierwsza kolumna z `SELECT` to zawsze `$wiersz[0]`, a **nie** `$wiersz[1]`. Jeśli w `SELECT` są 2 kolumny, to masz tylko `$wiersz[0]` i `$wiersz[1]` — użycie `$wiersz[2]` wyrzuci błąd *Undefined array key*.  
+> 2. **Próba użycia nazwy kolumny w `mysqli_fetch_row()`:** Zapis `$wiersz['cena']` przy `mysqli_fetch_row()` **nie zadziała**! Jeśli chcesz używać nazw kolumn, musisz zmienić funkcję na `mysqli_fetch_array()`.  
 > 3. **Wstawienie `<table>` lub `<ul>` wewnątrz `while`:** Jeśli wrzucisz `<ul>` do środka pętli, PHP wygeneruje 10 osobnych list po 1 elemencie zamiast jednej listy z 10 elementami.  
 > 4. **Podwójne cudzysłowy w podwójnych cudzysłowach:** Zapis `echo "<div class="karta">";` od razu wyrzuci błąd *Parse error*. Wewnątrz `echo "..."` dla atrybutów HTML zawsze używaj pojedynczych apostrofów: `echo "<div class='karta'>";`.
+
+---
 
 ## 4. Formularze i odbieranie danych (`$_POST`, `isset`, `empty`)
 
@@ -446,8 +524,12 @@ Co dokładnie przekładamy na kod:
 
 > ⚠️ **Pułapki CKE:**  
 > 1. **`id` zamiast `name` w HTML:** PHP **nie widzi** atrybutu `id` z HTML-a! Jeśli w `<input>` wpiszesz `id="imie"`, ale zapomnisz o `name="imie"`, `isset($_POST['imie'])` zawsze zwróci `FALSE`.  
-> 2. **Brak `method="post"` w `<form>`:** Jeśli zapomnisz o `method="post"`, formularz wyśle dane metodą `GET` (w pasku adresu) i `$_POST` niczego nie odbierze. > 3. **Brak apostrofów wokół zmiennej tekstowej w SQL:** W zapytaniu `$zapytanie = "... WHERE marka = '$marka';";` zmienna tekstowa **musi** być w apostrofach `'...'`. Bez nich SQL wyrzuci błąd składni.  
+> 2. **Brak `method="post"` w `<form>`:** Jeśli zapomnisz o `method="post"`, formularz wyśle dane metodą `GET` (w pasku adresu) i `$_POST` niczego nie odbierze.  
+> 3. **Brak apostrofów wokół zmiennej tekstowej w SQL:** W zapytaniu `$zapytanie = "... WHERE marka = '$marka';";` zmienna tekstowa **musi** być w apostrofach `'...'`. Bez nich SQL wyrzuci błąd składni.  
 > 4. **Przycisk bez `type="submit"`:** Jeśli przycisk ma `type="button"`, w ogóle nie wyśle formularza. Zawsze używaj `<button type="submit">` lub `<input type="submit">`.
+
+---
+
 ## 5. Przesyłanie danych w linku (`$_GET`)
 
 Metoda `GET` pozwala przesyłać parametry **bezpośrednio w adresie URL** za pomocą zwykłego odnośnika `<a>` — bez użycia formularza `<form>`. Na egzaminie INF.03 pojawia się to w dwóch wariantach: kliknięcie linku filtruje dane **na tej samej stronie** albo przenosi ze szczegółami **na drugą podstronę**.
@@ -593,6 +675,8 @@ Co dokładnie przekładamy na kod:
 > 2. **Znak `?` tylko raz:** Znak zapytania `?` oddziela nazwę pliku od parametrów i występuje w linku **tylko raz**. Każdy kolejny parametr doklejasz już przez `&` (błąd: `wynik.php?id=1?imie=Jan`).  
 > 3. **Brak wartości domyślnej przy wejściu na `index.php`:** Gdy link prowadzi do tej samej strony, przy pierwszym jej otwarciu w pasku adresu nie ma jeszcze `?id=...`. Zawsze obsłuż to przez `if (isset($_GET['id'])) ... else ...`, inaczej dostaniesz błąd *Undefined array key*.  
 > 4. **Zgodność nazw parametrów:** Jeśli w linku napisałeś `?idKontynent=6`, to w PHP musisz odebrać `$_GET['idKontynent']`, a nie `$_GET['id']`.
+
+---
 
 ## 6. Przekierowania, sesje i ciasteczka (`header`, `$_SESSION`, `$_COOKIE`)
 
@@ -741,3 +825,4 @@ Co dokładnie przekładamy na kod:
 
 > ⚠️ **Pułapki CKE:**  
 > 1. **Błąd `Cannot modify header information - headers already sent`:** Najczęstszy błąd przy `header()`, `session_start()` i `setcookie()`. Oznacza, że wywołałeś funkcję **za późno** — po znaczniku `<!DOCTYPE html>`, po `echo` albo nawet po jednej spacji przed `<?php`. Zawsze dawaj ten blok w **linii nr 1** pliku.  
+> 2. **Brak `session_start()` w jednym z plików:** Jeśli zapomnisz o `session_start()` w `wyniki.php` lub `wyloguj.php`, PHP nie zobaczy `$_SESSION['uzytkownik']` i logowanie/wylogowanie nie zadziała. > 3. **Ciasteczko działa dopiero po odświeżeniu:** Po wywołaniu `setcookie()` tablica `$_COOKIE` uzupełni się dopiero przy **kolejnym załadowaniu strony** (nie jest dostępna w tej samej sekundzie, w której ją tworzysz).
