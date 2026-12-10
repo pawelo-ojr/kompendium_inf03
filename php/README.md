@@ -72,7 +72,7 @@ Nazwa każdej zmiennej w PHP **zawsze zaczyna się od znaku dolara `$`**. Nie tr
 ```
 
 ### 3. Wyświetlanie treści i kodu HTML (`echo`)
-Do wypisywania tekstu, zmiennych oraz znaczników HTML służy instrukcja **`echo`**.
+Do wypisywania tekstu, zmiennych oraz znaczników HTML służy instrukcja **`echo`**. Najczytelniej wpisywać zmienne **bezpośrednio w jednym ciągu w podwójnych cudzysłowach `"..."`** (bez łączenia kropkami).
 
 ```php
 <?php
@@ -82,11 +82,11 @@ Do wypisywania tekstu, zmiennych oraz znaczników HTML służy instrukcja **`ech
     // 1. Zwykły tekst ze znacznikiem HTML
     echo "<h3>Oferta dnia</h3>";
 
-    // 2. Wstawienie zmiennej bezpośrednio w podwójny cudzysłów (najprostsze!)
+    // 2. Wstawienie zmiennej bezpośrednio w podwójny cudzysłów
     echo "<p>Produkt: $produkt</p>";
 
-    // 3. Łączenie tekstu i zmiennych kropką (konkatenacja)
-    echo "<p>Cena: " . $cena . " zł</p>";
+    // 3. Kilka zmiennych w jednym ciągu
+    echo "<p>$produkt kosztuje $cena zł</p>";
 ?>
 ```
 
@@ -201,7 +201,7 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 
     // 3. Pętla while — pobiera z wyniku po JEDNYM wierszu aż do końca tabeli
     while ($wiersz = mysqli_fetch_row($wynik)) {
-        echo "<p>" . $wiersz[0] . " - " . $wiersz[1] . "</p>";
+        echo "<p>$wiersz[0] - $wiersz[1]</p>";
     }
 
     // 4. Zamknięcie połączenia
@@ -217,7 +217,7 @@ To najważniejszy schemat w całym PHP na egzaminie INF.03 — pojawia się prak
 *   Pętla kręci się automatycznie tyle razy, ile wierszy zwróciło zapytanie SQL — gdy wiersze się skończą, pętla sama się zatrzymuje.
 
 > 💡 **`mysqli_fetch_row()` vs `mysqli_fetch_array()` — co wybrać?**
-> *   **`mysqli_fetch_row($wynik)`** *(używane poniżej)* – zwraca tablicę **tylko z numerami** (`$wiersz[0]`, `$wiersz[1]`). Jest krótsze, szybsze w pisaniu i odporne na długie lub kłopotliwe nazwy kolumn (np. z aliasami lub funkcjami jak `COUNT(*)` czy `AVG(cena)`).
+> *   **`mysqli_fetch_row($wynik)`** *(używane poniżej)* – zwraca tablicę **tylko z numerami** (`$wiersz[0]`, `$wiersz[1]`). Jest krótsze, szybsze w pisaniu, łatwo wstawiać je bezpośrednio do `"..."` w `echo` i jest odporne na długie lub kłopotliwe nazwy kolumn (np. z aliasami lub funkcjami jak `COUNT(*)` czy `AVG(cena)`).
 > *   **`mysqli_fetch_array($wynik)`** – zwraca tablicę z **numerami ORAZ nazwami kolumn** (możesz pisać zarówno `$wiersz[0]`, jak i `$wiersz['nazwa']`). Przydaje się, gdy masz bardzo dużo kolumn i łatwo się pogubić w numeracji.
 
 ---
@@ -248,8 +248,8 @@ Co dokładnie przekładamy na kod:
 
         while ($wiersz = mysqli_fetch_row($wynik)) {
             echo "<tr>";
-            echo "<td>" . $wiersz[0] . "</td>";
-            echo "<td>" . $wiersz[1] . " zł</td>";
+            echo "<td>$wiersz[0]</td>";
+            echo "<td>$wiersz[1] zł</td>";
             echo "</tr>";
         }
 
@@ -265,7 +265,7 @@ Co dokładnie przekładamy na kod:
 Co dokładnie przekładamy na kod:
 *   **„listę punktowaną”** → znacznik `<ul>...</ul>` w HTML na zewnątrz skryptu
 *   **„`imie` i `nazwisko` z tabeli `klienci`”** → `$zapytanie = "SELECT imie, nazwisko FROM klienci;";` (`$wiersz[0]` to `imie`, `$wiersz[1]` to `nazwisko`)
-*   **„każdy element zawiera `imie` i `nazwisko`”** → w pętli `while` wypisujemy `echo "<li>" . $wiersz[0] . " " . $wiersz[1] . "</li>";` *(ze spacją `" "` między imieniem a nazwiskiem)*
+*   **„każdy element zawiera `imie` i `nazwisko`”** → w pętli `while` wypisujemy `echo "<li>$wiersz[0] $wiersz[1]</li>";` *(ze spacją między imieniem a nazwiskiem)*
 
 ```html
 <ul>
@@ -275,7 +275,7 @@ Co dokładnie przekładamy na kod:
         $wynik = mysqli_query($polaczenie, $zapytanie);
 
         while ($wiersz = mysqli_fetch_row($wynik)) {
-            echo "<li>" . $wiersz[0] . " " . $wiersz[1] . "</li>";
+            echo "<li>$wiersz[0] $wiersz[1]</li>";
         }
 
         mysqli_close($polaczenie);
@@ -290,7 +290,7 @@ Co dokładnie przekładamy na kod:
 Co dokładnie przekładamy na kod:
 *   **„Wypełnij listę rozwijaną (`<select>`)”** → znacznik `<select name="ksztalt">...</select>` w HTML na zewnątrz skryptu
 *   **„`id`” oraz „nazwami kształtów z tabeli `ksztalty`”** → `$zapytanie = "SELECT id, ksztalt FROM ksztalty;";` (`$wiersz[0]` to `id`, `$wiersz[1]` to `ksztalt`)
-*   **„ustawiając jako wartość opcji jej `id`, a jako treść nazwę”** → `echo "<option value='" . $wiersz[0] . "'>" . $wiersz[1] . "</option>";`
+*   **„ustawiając jako wartość opcji jej `id`, a jako treść nazwę”** → `echo "<option value='$wiersz[0]'>$wiersz[1]</option>";`
 
 ```html
 <select name="ksztalt">
@@ -300,7 +300,7 @@ Co dokładnie przekładamy na kod:
         $wynik = mysqli_query($polaczenie, $zapytanie);
 
         while ($wiersz = mysqli_fetch_row($wynik)) {
-            echo "<option value='" . $wiersz[0] . "'>" . $wiersz[1] . "</option>";
+            echo "<option value='$wiersz[0]'>$wiersz[1]</option>";
         }
 
         mysqli_close($polaczenie);
@@ -319,7 +319,7 @@ Co dokładnie przekładamy na kod:
 
 Co dokładnie przekładamy na kod:
 *   **„pole `plik`” oraz „pole `nazwa` z tabeli `obiekty`”** → `$zapytanie = "SELECT plik, nazwa FROM obiekty;";` (`$wiersz[0]` to `plik`, `$wiersz[1]` to `nazwa`)
-*   **„wygeneruj obraz, gdzie `src` to `plik`, a `alt` to `nazwa`”** → `echo "<img src='" . $wiersz[0] . "' alt='" . $wiersz[1] . "'>";`
+*   **„wygeneruj obraz, gdzie `src` to `plik`, a `alt` to `nazwa`”** → `echo "<img src='$wiersz[0]' alt='$wiersz[1]'>";`
 
 ```php
 <?php
@@ -328,7 +328,7 @@ Co dokładnie przekładamy na kod:
     $wynik = mysqli_query($polaczenie, $zapytanie);
 
     while ($wiersz = mysqli_fetch_row($wynik)) {
-        echo "<img src='" . $wiersz[0] . "' alt='" . $wiersz[1] . "'>";
+        echo "<img src='$wiersz[0]' alt='$wiersz[1]'>";
     }
 
     mysqli_close($polaczenie);
@@ -353,9 +353,9 @@ Co dokładnie przekładamy na kod:
 
     while ($wiersz = mysqli_fetch_row($wynik)) {
         echo "<div class='karta'>";
-        echo "<h4>" . $wiersz[0] . "</h4>";
-        echo "<h2>" . $wiersz[1] . "</h2>";
-        echo "<p>Cena: " . $wiersz[2] . " zł</p>";
+        echo "<h4>$wiersz[0]</h4>";
+        echo "<h2>$wiersz[1]</h2>";
+        echo "<p>Cena: $wiersz[2] zł</p>";
         echo "</div>";
     }
 
@@ -443,7 +443,7 @@ Co dokładnie przekładamy na kod:
 *   **„uruchamia się po wysłaniu formularza (`name="marka"`)”** → `if (isset($_POST['marka']))`
 *   **„Pobiera wybraną `marka` z pola formularza”** → `$marka = $_POST['marka'];`
 *   **„pasujące modele oraz ceny z tabeli `pojazdy`”** → `$zapytanie = "SELECT model, cena FROM pojazdy WHERE marka = '$marka';";` *(zmienna tekstowa `$marka` w apostrofach)*
-*   **„wyświetla”** → pętla `while ($wiersz = mysqli_fetch_row($wynik))` i `echo "<p>" . $wiersz[0] . " - " . $wiersz[1] . " zł</p>";`
+*   **„wyświetla”** → pętla `while ($wiersz = mysqli_fetch_row($wynik))` i `echo "<p>$wiersz[0] - $wiersz[1] zł</p>";`
 
 ```php
 <?php
@@ -455,7 +455,7 @@ Co dokładnie przekładamy na kod:
         $wynik = mysqli_query($polaczenie, $zapytanie);
 
         while ($wiersz = mysqli_fetch_row($wynik)) {
-            echo "<p>" . $wiersz[0] . " - " . $wiersz[1] . " zł</p>";
+            echo "<p>$wiersz[0] - $wiersz[1] zł</p>";
         }
 
         mysqli_close($polaczenie);
@@ -570,7 +570,7 @@ W pliku PHP odbieramy je z tablicy globalnej **`$_GET`**:
 > * **Skrypt 2:** *„**Pobiera wartość przesłaną metodą GET**, a **w przypadku braku przyjmuje wartość `6`**. Wysyła zapytanie o wodospady (`idRodzaj = 10`) dla tego kontynentu i wstawia wiersze tabeli.”*
 
 Co dokładnie przekładamy na kod:
-*   **„odnośnik prowadzi do tej samej strony i przesyła identyfikator jako `id`”** → `echo "<a href='index.php?id=" . $wiersz[0] . "'>" . $wiersz[1] . "</a>";`
+*   **„odnośnik prowadzi do tej samej strony i przesyła identyfikator jako `id`”** → `echo "<a href='index.php?id=$wiersz[0]'>$wiersz[1]</a>";`
 *   **„Pobiera wartość przesłaną metodą GET, a w przypadku braku przyjmuje wartość 6”** → `if (isset($_GET['id'])) { $id = $_GET['id']; } else { $id = 6; }`
 *   **„zapytanie zmodyfikowane tak, że sprawdzany jest identyfikator kontynentu”** → `... WHERE idRodzaj = 10 AND idKontynent = $id;`
 
@@ -582,7 +582,7 @@ Co dokładnie przekładamy na kod:
     $wynik = mysqli_query($polaczenie, $zapytanie);
 
     while ($wiersz = mysqli_fetch_row($wynik)) {
-        echo "<a href='index.php?id=" . $wiersz[0] . "'>" . $wiersz[1] . "</a>";
+        echo "<a href='index.php?id=$wiersz[0]'>$wiersz[1]</a>";
     }
 
     mysqli_close($polaczenie);
@@ -605,10 +605,10 @@ Co dokładnie przekładamy na kod:
 
     while ($wiersz = mysqli_fetch_row($wynik)) {
         echo "<tr>";
-        echo "<td>" . $wiersz[0] . "</td>";
-        echo "<td>" . $wiersz[1] . "</td>";
-        echo "<td>" . $wiersz[2] . "</td>";
-        echo "<td>" . $wiersz[3] . "</td>";
+        echo "<td>$wiersz[0]</td>";
+        echo "<td>$wiersz[1]</td>";
+        echo "<td>$wiersz[2]</td>";
+        echo "<td>$wiersz[3]</td>";
         echo "</tr>";
     }
 
@@ -624,7 +624,7 @@ Co dokładnie przekładamy na kod:
 > * **Skrypt 3 (`wynik.php`):** *„W nagłówku **`<h2>`** wyświetla **`imie` i `nazwisko`** przesłane metodą GET. Następnie wysyła zapytanie o wyniki dla ucznia o przesłanym **`id`** i dla każdego wiersza wyświetla: w **`<h3>`** rok i sesję oddzielone spacją, a w **`<p>`** przedmiot i punkty oddzielone dwukropkiem i spacją.”*
 
 Co dokładnie przekładamy na kod:
-*   **„przesyłający parametry `id`, `imie` i `nazwisko` do `wynik.php`”** → `wynik.php?id=...&imie=...&nazwisko=...` *(kolejne parametry łączymy znakiem `&`)*
+*   **„przesyłający parametry `id`, `imie` i `nazwisko` do `wynik.php`”** → `wynik.php?id=$wiersz[0]&imie=$wiersz[1]&nazwisko=$wiersz[2]` *(kolejne parametry łączymy znakiem `&`)*
 *   **„W nagłówku `<h2>` wyświetla `imie` i `nazwisko` z GET”** → `$imie = $_GET['imie'];` + `$nazwisko = $_GET['nazwisko'];` + `echo "<h2>$imie $nazwisko</h2>";`
 *   **„zapytanie dla ucznia o przesłanym `id`”** → `$id = $_GET['id'];` i wstawienie `$id` do `WHERE wynik.maturzysta_id = $id;`
 
@@ -636,7 +636,7 @@ Co dokładnie przekładamy na kod:
     $wynik = mysqli_query($polaczenie, $zapytanie);
 
     while ($wiersz = mysqli_fetch_row($wynik)) {
-        echo "<p><a href='wynik.php?id=" . $wiersz[0] . "&imie=" . $wiersz[1] . "&nazwisko=" . $wiersz[2] . "'>" . $wiersz[0] . ". " . $wiersz[1] . " " . $wiersz[2] . "</a></p>";
+        echo "<p><a href='wynik.php?id=$wiersz[0]&imie=$wiersz[1]&nazwisko=$wiersz[2]'>$wiersz[0]. $wiersz[1] $wiersz[2]</a></p>";
     }
 
     mysqli_close($polaczenie);
@@ -659,8 +659,8 @@ Co dokładnie przekładamy na kod:
         $wynik = mysqli_query($polaczenie, $zapytanie);
 
         while ($wiersz = mysqli_fetch_row($wynik)) {
-            echo "<h3>" . $wiersz[0] . " " . $wiersz[1] . "</h3>";
-            echo "<p>" . $wiersz[2] . ": " . $wiersz[3] . "</p>";
+            echo "<h3>$wiersz[0] $wiersz[1]</h3>";
+            echo "<p>$wiersz[2]: $wiersz[3]</p>";
         }
 
         mysqli_close($polaczenie);
