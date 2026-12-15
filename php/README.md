@@ -11,6 +11,7 @@ Każdy dział został rozbity na pojedyncze zagadnienie i składa się ze **wzor
 4. [Formularze i odbieranie danych (`$_POST`, `isset`, `empty`)](#4-formularze-i-odbieranie-danych-_post-isset-empty)
 5. [Przesyłanie danych w linku (`$_GET`)](#5-przesyłanie-danych-w-linku-_get)
 6. [Przekierowania, sesje i ciasteczka (`header`, `$_SESSION`, `$_COOKIE`)](#6-przekierowania-sesje-i-ciasteczka-header-_session-_cookie)
+7. [Zapis i usuwanie danych w bazie (`INSERT`, `DELETE`)](#7-zapis-i-usuwanie-danych-w-bazie-insert-delete)
 
 ---
 
@@ -853,3 +854,134 @@ Co dokładnie przekładamy na kod:
 ### 📝 Arkusze do przećwiczenia
 * **`inf_03_2026_06_10_SG.pdf`** *(baza: `laboratorium`)* – **Skrypty 1, 2 i 4:** pełny system logowania z `session_start()`, `$_SESSION`, `unset()`, `session_destroy()` oraz przekierowaniami `header("Location: ...")` między `login.php`, `wyniki.php` i `wyloguj.php`.
 * **`inf_03_2025_06_11_SG.pdf`** *(baza: `opony`)* – automatyczne odświeżanie strony co 10 sekund za pomocą `header("refresh: 10;")`. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiły zadania z `setcookie` / `$_COOKIE`.)*
+
+---
+
+## 7. Zapis i usuwanie danych w bazie (`INSERT`, `DELETE`)
+
+W przeciwieństwie do zapytań `SELECT`, polecenia modyfikujące dane w bazie — **`INSERT`** (dodawanie wiersza) oraz **`DELETE`** (usuwanie wiersza) — **nie zwracają tabeli z wynikami**, lecz jedynie informację logiczną (`TRUE` lub `FALSE`). Dlatego wykonujemy je przez samo `mysqli_query($polaczenie, $zapytanie);` **bez pętli `while` i bez `mysqli_fetch_row()`**.
+
+### Wzór składni
+
+```php
+<?php
+    $polaczenie = mysqli_connect("localhost", "root", "", "nazwa_bazy");
+
+    // 1. Dodawanie rekordu (INSERT) po wysłaniu formularza metodą POST
+    if (!empty($_POST['zadanie']) && !empty($_POST['data'])) {
+        $zadanie = $_POST['zadanie'];
+        $data = $_POST['data'];
+
+        $zapytanieInsert = "INSERT INTO zadania (zadanie, data, osoba_id) VALUES ('$zadanie', '$data', 1);";
+        mysqli_query($polaczenie, $zapytanieInsert);
+    }
+
+    // 2. Usuwanie rekordu (DELETE) po kliknięciu linku z parametrem GET (np. ?usun=2)
+    if (isset($_GET['usun'])) {
+        $id = $_GET['usun'];
+
+        $zapytanieDelete = "DELETE FROM zadania WHERE id_zadania = $id;";
+        mysqli_query($polaczenie, $zapytanieDelete);
+    }
+
+    // (Wariant z formularza POST: if (isset($_POST['usun_id'])) { ... })
+
+    mysqli_close($polaczenie);
+?>
+```
+
+> 💡 **Złota zasada kolejności wykonania na jednej stronie:** Jeśli na tej samej stronie wyświetlasz tabelę (`SELECT`), formularz dodawania (`INSERT`) oraz linki usuwające (`DELETE`), **najpierw** wykonaj w kodzie obsługę `INSERT` i `DELETE`, a **dopiero potem** wyślij zapytanie `SELECT` rysujące tabelę. Dzięki temu tabela od razu pokaże aktualny stan bazy bez konieczności ręcznego odświeżania strony (`F5`) — alternatywnie po `INSERT`/`DELETE` możesz też użyć `header("Location: nazwa_pliku.php");`.
+
+---
+
+### Jak czytać polecenie CKE? (Analiza przykładów z arkusza `przewozy`)
+
+Poniższe dwa przykłady pochodzą z jednego arkusza **`inf_03_2025_06_04_SG.pdf`** (plik `przewozy.php`, baza `przewozy`), w którym w jednej tabeli jednocześnie **wyświetlamy zadania**, **usuwamy wybrane zadanie linkiem** oraz **dodajemy nowe zadanie z formularza**.
+
+#### Przykład A — usuwanie rekordu kliknięciem linku „Usuń” w tabeli (`DELETE` + `$_GET`)
+> **Polecenie (Skrypt 1 w `przewozy.php`):**  
+> *„Wysyła do bazy danych zapytanie 1 (`SELECT id_zadania, zadanie, data FROM zadania`). Kolejne zwrócone zapytaniem pola `zadanie` i `data` są wyświetlane w kolejnych wierszach tabeli w dwóch pierwszych kolumnach. **Trzecia kolumna tabeli zawiera odnośnik o treści `Usuń`. Jego wybranie powoduje usunięcie rekordu z bazy** za pomocą zmodyfikowanego zapytania 3 (`DELETE FROM zadania WHERE id_zadania = ...`), w ten sposób że odnośnik dotyczy `id_zadania` dla wiersza tabeli, w którym jest umieszczony.”*
+
+Co dokładnie przekładamy na kod:
+*   **„odnośnik o treści `Usuń` dotyczący `id_zadania` dla tego wiersza”** → w trzeciej komórce `<td>` wypisujemy `echo "<td><a href='przewozy.php?usun=$wiersz[0]'>Usuń</a></td>";` (`$wiersz[0]` to `id_zadania`).
+*   **„wybranie powoduje usunięcie rekordu”** → przed wyświetleniem tabeli sprawdzamy `if (isset($_GET['usun']))` i wykonujemy `DELETE FROM zadania WHERE id_zadania = $id;`.
+
+```php
+<?php
+    $polaczenie = mysqli_connect("localhost", "root", "", "przewozy");
+
+    // KROK 1: Najpierw obsługa usunięcia (zanim pobierzemy wiersze do tabeli!)
+    if (isset($_GET['usun'])) {
+        $id = $_GET['usun'];
+        $zapytanieUsun = "DELETE FROM zadania WHERE id_zadania = $id;";
+        mysqli_query($polaczenie, $zapytanieUsun);
+    }
+?>
+
+<table>
+    <tr>
+        <th>Zadanie do wykonania</th>
+        <th>Data realizacji</th>
+        <th>Akcja</th>
+    </tr>
+    <?php
+        // KROK 2: Pobranie aktualnej listy zadań i wygenerowanie wierszy z linkiem ?usun=ID
+        $zapytanieLista = "SELECT id_zadania, zadanie, data FROM zadania;";
+        $wynik = mysqli_query($polaczenie, $zapytanieLista);
+
+        while ($wiersz = mysqli_fetch_row($wynik)) {
+            echo "<tr>";
+            echo "<td>$wiersz[1]</td>";
+            echo "<td>$wiersz[2]</td>";
+            echo "<td><a href='przewozy.php?usun=$wiersz[0]'>Usuń</a></td>";
+            echo "</tr>";
+        }
+
+        mysqli_close($polaczenie);
+    ?>
+</table>
+```
+
+#### Przykład B — dodawanie rekordu z formularza (`INSERT` + `$_POST`)
+> **Polecenie (Skrypt 2 w `przewozy.php`):**  
+> *„Formularz wysyłający dane do tego samego pliku metodą bezpieczną zawiera pole edycyjne (`zadanie`), pole daty (`data`) oraz przycisk `Dodaj`. Skrypt 2 **dane pobrane z formularza wstawia do bazy** za pomocą zmodyfikowanego zapytania 2 (`INSERT INTO zadania`). Zadanie jest przypisane do osoby o `id` równym `1`.”*
+
+Co dokładnie przekładamy na kod:
+*   **„wysyłający dane do tego samego pliku metodą bezpieczną”** → `<form action="przewozy.php" method="post">`
+*   **„wstawia do bazy za pomocą zmodyfikowanego zapytania 2”** → `INSERT INTO zadania (zadanie, data, osoba_id) VALUES ('$zadanie', '$data', 1);` (pomijamy `id_zadania`, bo ma `AUTO_INCREMENT`)
+*   **Wstawienie przed `SELECT`:** blok `if (!empty($_POST['zadanie']) && !empty($_POST['data']))` umieszczamy **nad tabelą** (razem z blokiem `DELETE`), dzięki czemu nowo dodane zadanie od razu pojawia się w tabeli poniżej!
+
+```html
+<form action="przewozy.php" method="post">
+    <label>Zadanie do wykonania: <input type="text" name="zadanie"></label><br>
+    <label>Data realizacji: <input type="date" name="data"></label><br>
+    <button type="submit">Dodaj</button>
+</form>
+
+<?php
+    // Ten blok należy umieścić PRZED zapytaniem SELECT rysującym tabelę!
+    if (!empty($_POST['zadanie']) && !empty($_POST['data'])) {
+        $polaczenie = mysqli_connect("localhost", "root", "", "przewozy");
+
+        $zadanie = $_POST['zadanie'];
+        $data = $_POST['data'];
+
+        $zapytanieDodaj = "INSERT INTO zadania (zadanie, data, osoba_id) VALUES ('$zadanie', '$data', 1);";
+        mysqli_query($polaczenie, $zapytanieDodaj);
+
+        mysqli_close($polaczenie);
+    }
+?>
+```
+
+---
+
+> ⚠️ **Pułapki CKE:**  
+> 1. **Pętla `while` po `INSERT` lub `DELETE`:** `mysqli_query()` dla `INSERT` i `DELETE` zwraca wartość logiczną (`TRUE`/`FALSE`), a nie tabelę wyników! Próba wywołania `mysqli_fetch_row($wynik)` wyrzuci błąd krytyczny *TypeError: mysqli_fetch_row(): Argument #1 ($result) must be of type mysqli_result, bool given*.  
+> 2. **Brak `WHERE` w `DELETE`:** Zapytanie `"DELETE FROM zadania;"` bez klauzuli `WHERE id_zadania = $id` usunie **wszystkie wiersze** w całej tabeli.  
+> 3. **Wykonanie `INSERT`/`DELETE` dopiero pod tabelą:** Jeśli dodasz lub usuniesz rekord w skrypcie umieszczonym *za* pętlą `SELECT`, tabela na ekranie pokaże jeszcze stare dane (zmianę zobaczysz dopiero po drugim kliknięciu albo odświeżeniu `F5`). Zawsze wykonuj modyfikacje bazy **przed** wyświetleniem tabeli (lub przekieruj stronę przez `header("Location: ...");`).  
+> 4. **Apostrofy przy tekście i dacie vs liczby:** W zapytaniach `INSERT` i `DELETE` teksty i daty zamykaj w apostrofach (`'$zadanie'`, `'$data'`), natomiast identyfikatory liczbowe wpisuj bez apostrofów (`WHERE id_zadania = $id`, `osoba_id = 1`).
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_06_04_SG.pdf`** *(baza: `przewozy`)* – **Skrypt 1 i 2:** usuwanie rekordu przez odnośnik `Usuń` w wierszu tabeli (`DELETE` + `$_GET` z `id_zadania`) oraz dodawanie nowego zadania z formularza (`INSERT` + `$_POST`).
+* **`inf_03_2026_01_02_SG.pdf`** *(baza: `bazar`)* – **Skrypt 3:** dodawanie nowego zamówienia do tabeli `zamowienie` (`INSERT INTO`) na podstawie wartości wybranych w formularzu (`$_POST`).
