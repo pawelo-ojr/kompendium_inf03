@@ -952,30 +952,27 @@ const opisy = [
 // opisy[1] -> "Drzewo o sercowatych liściach..."
 ```
 
-#### Typ 2: Tablica obiektów (skopiowana z `dane.json`)
-Każdy element tablicy to obiekt w nawiasach klamrowych `{ ... }`, zawierający nazwane pola (klucz: wartość). Do pola obiektu dostajesz się **po kropce**:
+#### Typ 2: Obiekt z zagnieżdżoną tablicą obiektów (skopiowany z `dane.json`)
+W arkuszach CKE dane z `dane.json` mają często postać głównego obiektu (np. `pacjenci`), wewnątrz którego siedzi tablica obiektów (`recepty`). Do pól obiektu wchodzisz **po kropce**, a do konkretnego elementu tablicy **po indeksie `[i]`**:
 ```javascript
-const recepty = [
-    {
-        data: "8.03.2025",
-        lek1: "Witamina C",
-        lek2: "Potas",
-        lek3: "Syrop prawoślazowy",
-        kod: 1220
-    },
-    {
-        data: "23.04.2025",
-        lek1: "APAP",
-        lek2: "Witamina B",
-        lek3: "",
-        kod: 4634
-    }
-];
+var pacjenci = {
+    "id": "1",
+    "imie": "Agnieszka",
+    "nazwisko": "Nowak",
+    "wystawca": "lek. Marian Kowal",
+    "numer": "4387203",
+    "recepty": [
+        {"id": "0", "data": "8.03.2025",  "kod": "1220", "lek1": "Witamina C", "lek2": "Potas",      "lek3": "Syrop prawoślazowy"},
+        {"id": "1", "data": "23.04.2025", "kod": "4634", "lek1": "APAP",       "lek2": "Witamina B", "lek3": ""}
+    ]
+};
 
-// Jak odczytać dane z drugiego elementu (indeks 1)?
-console.log(recepty[1].data); // "23.04.2025"
-console.log(recepty[1].lek1); // "APAP"
-console.log(recepty[1].kod);  // 4634
+// Jak odczytać pojedyncze pola i dane z drugiej recepty (indeks 1)?
+console.log(pacjenci.imie);            // "Agnieszka"
+console.log(pacjenci.recepty.length);  // 2 (liczba recept w tablicy)
+console.log(pacjenci.recepty[1].data); // "23.04.2025"
+console.log(pacjenci.recepty[1].lek1); // "APAP"
+console.log(pacjenci.recepty[1].kod);  // "4634"
 ```
 
 ---
@@ -1080,18 +1077,18 @@ console.log(recepty[1].kod);  // 4634
 > 3. Nagłówek czwartego stopnia **`<h4>`** o treści **`"Kod: "`**, dalej wstawiona wartość kodu z tablicy.”*
 
 #### Jak przełożyć to na kod krok po kroku?
-1. Kopiujemy strukturę tablicy `recepty` z pliku `dane.json`. *(Uwaga: na egzaminie sprawdź dokładne nazwy pól w `dane.json` — tutaj używamy np. `data`, `lek1`, `lek2`, `lek3`, `kod`)*.
-2. Skrypt ma wygenerować recepty **automatycznie po załadowaniu strony**, więc umieszczamy `<script>` przed `</body>` (albo wywołujemy funkcję od razu przy starcie).
-3. Pętla `for (let i = 0; i < recepty.length; i++)` przechodzi po każdej recepcie niezależnie od tego, ile ich dopiszą w tablicy:
-   * Tworzy `<div class="recepty">` (`karta`).
-   * Tworzy `<p>` z `"Data wystawienia: " + recepty[i].data` i wrzuca do `karta`.
+1. Kopiujemy cały obiekt `var pacjenci = { ... };` z pliku `dane.json` — nasza lista recept znajduje się pod **`pacjenci.recepty`**.
+2. Skrypt ma wygenerować recepty **automatycznie po załadowaniu strony**, więc umieszczamy `<script>` przed `</body>`.
+3. Pętla `for (let i = 0; i < pacjenci.recepty.length; i++)` przechodzi po każdej recepcie niezależnie od tego, ile ich dopiszą w tablicy:
+   * Tworzy `<div class="recepty">` (`blok`).
+   * Tworzy `<p>` z `"Data wystawienia: " + pacjenci.recepty[i].data` i wrzuca do `blok`.
    * Tworzy `<ol>`:
-     * zawsze tworzy `<li>` dla `recepty[i].lek1`,
-     * warunkiem `if (recepty[i].lek2 !== "")` sprawdza `lek2` — jeśli niepusty, tworzy `<li>` i wrzuca do `<ol>`,
-     * warunkiem `if (recepty[i].lek3 !== "")` sprawdza `lek3` — jeśli niepusty, tworzy `<li>` i wrzuca do `<ol>`,
-     * wrzuca `<ol>` do `karta`.
-   * Tworzy `<h4>` z `"Kod: " + recepty[i].kod` i wrzuca do `karta`.
-   * Na końcu cały `karta` wrzuca do sekcji `prawa2`.
+     * zawsze tworzy `<li>` dla `pacjenci.recepty[i].lek1`,
+     * warunkiem `if (pacjenci.recepty[i].lek2 !== "")` sprawdza `lek2` — jeśli niepusty, tworzy `<li>` i wrzuca do `<ol>`,
+     * warunkiem `if (pacjenci.recepty[i].lek3 !== "")` sprawdza `lek3` — jeśli niepusty, tworzy `<li>` i wrzuca do `<ol>`,
+     * wrzuca `<ol>` do `blok`.
+   * Tworzy `<h4>` z `"Kod: " + pacjenci.recepty[i].kod` i wrzuca do `blok`.
+   * Na końcu cały `blok` wrzuca do sekcji `prawa2`.
 
 #### Pełne rozwiązanie:
 
@@ -1101,42 +1098,32 @@ console.log(recepty[1].kod);  // 4634
 </section>
 
 <script>
-    // Struktura skopiowana z pliku dane.json
-    const recepty = [
-        {
-            data: "8.03.2025",
-            lek1: "Witamina C",
-            lek2: "Potas",
-            lek3: "Syrop prawoślazowy",
-            kod: 1220
-        },
-        {
-            data: "23.04.2025",
-            lek1: "APAP",
-            lek2: "Witamina B",
-            lek3: "",
-            kod: 4634
-        },
-        {
-            data: "13.05.2025",
-            lek1: "Melatonina",
-            lek2: "",
-            lek3: "",
-            kod: 2913
-        }
-    ];
+    // Struktura skopiowana bezpośrednio z pliku dane.json
+    var pacjenci = {
+        "id": "1",
+        "imie": "Agnieszka",
+        "nazwisko": "Nowak",
+        "wystawca": "lek. Marian Kowal",
+        "numer": "4387203",
+        "recepty": [
+            {"id": "0", "data": "8.03.2025",  "kod": "1220", "lek1": "Witamina C", "lek2": "Potas",      "lek3": "Syrop prawoślazowy"},
+            {"id": "1", "data": "23.04.2025", "kod": "4634", "lek1": "APAP",       "lek2": "Witamina B", "lek3": ""},
+            {"id": "2", "data": "13.05.2025", "kod": "2913", "lek1": "Melatonina", "lek2": "",           "lek3": ""},
+            {"id": "3", "data": "30.10.2025", "kod": "1105", "lek1": "Witamina C", "lek2": "Calcium",    "lek3": "Sinupret"}
+        ]
+    };
 
     let sekcjaPrawa2 = document.getElementById("prawa2");
 
-    // Pętla używa .length, więc zadziała nawet po dopisaniu nowych recept
-    for (let i = 0; i < recepty.length; i++) {
+    // Pętla używa pacjenci.recepty.length, więc zadziała nawet po dopisaniu nowych recept
+    for (let i = 0; i < pacjenci.recepty.length; i++) {
         // 1. Blok recepty (<div class="recepty">)
         let blok = document.createElement("div");
         blok.classList.add("recepty");
 
         // 2. Paragraf z datą wystawienia
         let pData = document.createElement("p");
-        pData.innerText = "Data wystawienia: " + recepty[i].data;
+        pData.innerText = "Data wystawienia: " + pacjenci.recepty[i].data;
         blok.appendChild(pData);
 
         // 3. Lista numerowana <ol> z lekami (pomijamy puste wpisy!)
@@ -1144,20 +1131,20 @@ console.log(recepty[1].kod);  // 4634
 
         // Pierwszy lek zawsze jest wpisany
         let li1 = document.createElement("li");
-        li1.innerText = recepty[i].lek1;
+        li1.innerText = pacjenci.recepty[i].lek1;
         listaLekow.appendChild(li1);
 
         // Drugi lek — dodajemy tylko, gdy nie jest pusty
-        if (recepty[i].lek2 !== "") {
+        if (pacjenci.recepty[i].lek2 !== "") {
             let li2 = document.createElement("li");
-            li2.innerText = recepty[i].lek2;
+            li2.innerText = pacjenci.recepty[i].lek2;
             listaLekow.appendChild(li2);
         }
 
         // Trzeci lek — dodajemy tylko, gdy nie jest pusty
-        if (recepty[i].lek3 !== "") {
+        if (pacjenci.recepty[i].lek3 !== "") {
             let li3 = document.createElement("li");
-            li3.innerText = recepty[i].lek3;
+            li3.innerText = pacjenci.recepty[i].lek3;
             listaLekow.appendChild(li3);
         }
 
@@ -1165,7 +1152,7 @@ console.log(recepty[1].kod);  // 4634
 
         // 4. Nagłówek <h4> z kodem recepty
         let h4Kod = document.createElement("h4");
-        h4Kod.innerText = "Kod: " + recepty[i].kod;
+        h4Kod.innerText = "Kod: " + pacjenci.recepty[i].kod;
         blok.appendChild(h4Kod);
 
         // 5. Dodanie gotowego bloku recepty do sekcji prawa2
@@ -1179,8 +1166,9 @@ console.log(recepty[1].kod);  // 4634
 ### 9.6. Pułapki CKE dla tablic i `dane.json`
 
 > ⚠️ **Pułapki CKE:**  
-> 1. **`i <= tablica.length` zamiast `i < tablica.length`:** Skoro indeksy liczymy od `0`, to dla 3-elementowej tablicy ostatni indeks to `2`. Zapis `i <= 3` wyjdzie poza tablicę, wywoła błąd *Cannot read properties of undefined* (np. przy `recepty[3].data`) i wysypie skrypt. Zawsze pisz **`i < tablica.length`**.  
-> 2. **Wpisanie długości na sztywno:** Jeśli zamiast `recepty.length` napiszesz `i < 3`, a egzaminator podczas oceniania dopisze do tablicy 4. receptę, stracisz punkty za działanie skryptu.  
-> 3. **Sprawdzanie pustego leku bez warunku:** Bez `if (recepty[i].lek3 !== "")` na liście `<ol>` pojawi się pusty punkt `3.` (albo `3. undefined`).  
-> 4. **Literówka w nazwie pola obiektu z `dane.json`:** W każdym arkuszu sprawdź dokładnie, jak nazywają się klucze w pliku `dane.json` (np. czy jest `data`, czy `dataWystawienia`; `kod`, czy `kodRecepty`). JS rozróżnia wielkość liter i nie wybacza literówek — w razie błędu na ekranie pojawi się `undefined`.  
-> 5. **Zapomnienie o `-1` w `indexOf()`:** Zapis `if (nazwy.indexOf(szukana))` dla pierwszego elementu z tablicy (indeks `0`) zadziała jak `false`, bo `0` oznacza w JS fałsz! Zawsze porównuj jawnie: **`if (indeks !== -1)`**.
+> 1. **Pominięcie nazwy głównego obiektu (`recepty` zamiast `pacjenci.recepty`):** Jeśli dane w `dane.json` są zamknięte w obiekcie `var pacjenci = { ..., "recepty": [...] };`, to nie istnieje osobna zmienna `recepty`! Zapis `recepty.length` wyrzuci błąd *ReferenceError: recepty is not defined* — zawsze odwołuj się przez **`pacjenci.recepty.length`** i **`pacjenci.recepty[i]`**.  
+> 2. **`i <= tablica.length` zamiast `i < tablica.length`:** Skoro indeksy liczymy od `0`, to dla 4-elementowej tablicy `pacjenci.recepty` ostatni indeks to `3`. Zapis `i <= 4` wyjdzie poza tablicę, wywoła błąd *Cannot read properties of undefined* (przy `pacjenci.recepty[4].data`) i wysypie skrypt. Zawsze pisz **`i < pacjenci.recepty.length`**.  
+> 3. **Wpisanie długości na sztywno:** Jeśli zamiast `pacjenci.recepty.length` napiszesz `i < 4`, a egzaminator podczas oceniania dopisze do tablicy 5. receptę, stracisz punkty za działanie skryptu.  
+> 4. **Sprawdzanie pustego leku bez warunku:** Bez `if (pacjenci.recepty[i].lek3 !== "")` na liście `<ol>` pojawi się pusty punkt `3.` (np. przy drugiej i trzeciej recepcie).  
+> 5. **Literówka w nazwie pola obiektu z `dane.json`:** JS rozróżnia wielkość liter (np. `lek1`, `data`, `kod`). Jeśli wpiszesz `pacjenci.recepty[i].Kod` wielką literą, na ekranie pojawi się `undefined`.  
+> 6. **Zapomnienie o `-1` w `indexOf()`:** Zapis `if (nazwy.indexOf(szukana))` dla pierwszego elementu z tablicy (indeks `0`) zadziała jak `false`, bo `0` oznacza w JS fałsz! Zawsze porównuj jawnie: **`if (indeks !== -1)`**.
