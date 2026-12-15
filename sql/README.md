@@ -69,8 +69,8 @@ Zapytanie 2:
    * Jeśli wykonujesz zapytanie `CREATE VIEW`, `ALTER TABLE` lub `CREATE USER` i na ekranie nie widać szczegółów, upewnij się, że uchwyciłeś zielony komunikat potwierdzający wykonanie polecenia bez błędów.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2026_06_01_SG.pdf`** *(baza: `islandia`)* – sekcja ogólna dotycząca wszystkich 77 arkuszy z bazą; na start: tworzenie bazy z jawnym kodowaniem `utf8_unicode_ci`, import pliku `.sql`, zrzut `import.png`, plik `kwerendy.txt` oraz zrzuty `kw1`–`kw4`.
-* **`inf_03_2025_06_03_SG.pdf`** *(baza: `biblioteka`)* – tworzenie bazy z zestawem polskich znaków, import z pliku `.sql` i dokumentacja wykonania zapytań w `kwerendy.txt` oraz zrzutach ekranu.
+* **`inf_03_2026_06_01_SG.pdf`** *(baza: `islandia`, [plik SQL](./sql_pliki/inf03_2026_06_01__baza1.sql))* – sekcja ogólna dotycząca wszystkich 77 arkuszy z bazą; na start: tworzenie bazy z jawnym kodowaniem `utf8_unicode_ci`, import pliku `.sql`, zrzut `import.png`, plik `kwerendy.txt` oraz zrzuty `kw1`–`kw4`.
+* **`inf_03_2025_06_03_SG.pdf`** *(baza: `biblioteka`, [plik SQL](./sql_pliki/inf03_2025_06_03__baza.sql))* – tworzenie bazy z zestawem polskich znaków, import z pliku `.sql` i dokumentacja wykonania zapytań w `kwerendy.txt` oraz zrzutach ekranu.
 
 ---
 ## 1. Podstawowy `SELECT` (wybieranie kolumn)
@@ -104,8 +104,8 @@ FROM pracownicy;
 > ⚠️ **Pułapka CKE:** Jeśli w poleceniu pada słowo **„jedynie”** lub **„wyłącznie”**, użycie `SELECT *` jest błędem. Zawsze sprawdzaj dokładną pisownię nazw kolumn w strukturze tabeli (np. czy jest `imie`, czy `imie_pracownika`).
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2023_01_02_SG.pdf`** *(baza: `wynajem`)* – **Zapytanie 1:** wybieranie wszystkich wierszy i kolumn (`SELECT * FROM pokoje`).
-* **`inf_03_2024_06_03_SG.pdf`** *(baza: `rzeki`)* – **Zapytanie 1:** wybieranie jedynie wskazanych pól (`nazwa`, `rzeka`, `stanAlarmowy`) z tabeli `wodowskazy` bez filtrowania.
+* **`inf_03_2023_01_02_SG.pdf`** *(baza: `wynajem`, [plik SQL](./sql_pliki/inf03_2023_01_02__wynajem.sql))* – **Zapytanie 1:** wybieranie wszystkich wierszy i kolumn (`SELECT * FROM pokoje`).
+* **`inf_03_2024_06_03_SG.pdf`** *(baza: `rzeki`, [plik SQL](./sql_pliki/inf03_2024_06_03__baza.sql))* – **Zapytanie 1:** wybieranie jedynie wskazanych pól (`nazwa`, `rzeka`, `stanAlarmowy`) z tabeli `wodowskazy` bez filtrowania.
 
 ---
 
@@ -158,8 +158,8 @@ WHERE data = '2024-05-23';
 > ⚠️ **Pułapka CKE:** Tekst i daty **muszą** być w apostrofach (np. `nazwa = 'Markery 4 szt.'`, `data = '2024-05-23'`). Brak apostrofów przy dacie sprawi, że SQL potraktuje ją jak odejmowanie (`2024 - 5 - 23`) i zwróci puste wyniki bez komunikatu o błędzie.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2026_01_09_SG.pdf`** *(baza: `paznokcie`)* – **Zapytanie 1 i 2:** proste filtrowanie `WHERE` liczbowe (ważni klienci) oraz z datą (`2024-05-23`).
-* **`inf_03_2025_06_11_SG.pdf`** *(baza: `opony`)* – **Zapytanie 2:** filtrowanie po konkretnym numerze katalogowym (`= 9`).
+* **`inf_03_2026_01_09_SG.pdf`** *(baza: `paznokcie`, [plik SQL](./sql_pliki/inf03_2026_01_09__paznokcie.sql))* – **Zapytanie 1 i 2:** proste filtrowanie `WHERE` liczbowe (ważni klienci) oraz z datą (`2024-05-23`).
+* **`inf_03_2025_06_11_SG.pdf`** *(baza: `opony`, [plik SQL](./sql_pliki/inf03_2025_06_11__opona.sql))* – **Zapytanie 2:** filtrowanie po konkretnym numerze katalogowym (`= 9`).
 
 ## 3. Łączenie warunków (`AND`, `OR`, `NOT`)
 
@@ -215,8 +215,8 @@ WHERE (miasto = 'Bydgoszcz' OR miasto = 'Toruń')
 > 2. **Kolejność wykonywania:** `AND` wiąże silniej niż `OR` (jak mnożenie przed dodawaniem). Jeśli w jednym zapytaniu łączysz `AND` i `OR`, **zawsze zamykaj `OR` w nawiasach**.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2025_06_05_SG.pdf`** *(baza: `fotografia`)* – **Zapytanie 1:** łączenie dwóch warunków operatorem `AND` (papier matowy oraz liczba odbitek `> 100`).
-* **`inf_03_2025_06_12_SG.pdf`** *(baza: `medica`)* – **Zapytanie 4:** łączenie warunków operatorem `OR` (w opisie słowo `'zdrowie'` albo `'opieką'`).
+* **`inf_03_2025_06_05_SG.pdf`** *(baza: `fotografia`, [plik SQL](./sql_pliki/inf03_2025_06_05__fotografia.sql))* – **Zapytanie 1:** łączenie dwóch warunków operatorem `AND` (papier matowy oraz liczba odbitek `> 100`).
+* **`inf_03_2025_06_12_SG.pdf`** *(baza: `medica`, [plik SQL](./sql_pliki/inf03_2025_06_12__baza.sql))* – **Zapytanie 4:** łączenie warunków operatorem `OR` (w opisie słowo `'zdrowie'` albo `'opieką'`).
 
 ## 4. Porównywanie tekstów (`LIKE`, `LEFT`, `RIGHT`)
 
@@ -299,8 +299,8 @@ FROM towary;
 > 3. **Wielkość liter:** W domyślnym kodowaniu w phpMyAdmin (`utf8_polish_ci` / `utf8mb4_general_ci`) operator `LIKE` **nie rozróżnia** wielkości liter (`'k%'` znajdzie zarówno *Kowalski*, jak i *kowalski*).
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2025_01_02_SG.pdf`** *(baza: `przewozy`)* – **Zapytanie 1 i 2:** wzorce `LIKE 'A%'` (imiona rozpoczynające się od litery `A`) oraz `LIKE '%mebli%'` (w nazwie zadania zawiera się słowo `mebli`).
-* **`inf_03_2025_06_01_SG.pdf`** *(baza: `gry`)* – **Zapytanie 2:** wycinanie początku tekstu funkcją `LEFT()` (pierwsze 100 znaków opisu). *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiła funkcja `RIGHT()`.)*
+* **`inf_03_2025_01_02_SG.pdf`** *(baza: `przewozy`, [plik SQL](./sql_pliki/inf03_2025_01_02__baza.sql))* – **Zapytanie 1 i 2:** wzorce `LIKE 'A%'` (imiona rozpoczynające się od litery `A`) oraz `LIKE '%mebli%'` (w nazwie zadania zawiera się słowo `mebli`).
+* **`inf_03_2025_06_01_SG.pdf`** *(baza: `gry`, [plik SQL](./sql_pliki/inf03_2025_06_01__baza.sql))* – **Zapytanie 2:** wycinanie początku tekstu funkcją `LEFT()` (pierwsze 100 znaków opisu). *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiła funkcja `RIGHT()`.)*
 
 ## 5. Porządkowanie wyników (`ORDER BY`, `LIMIT`, `DISTINCT`, `RAND()`)
 
@@ -381,8 +381,8 @@ FROM pojazdy;
 > 4. **`DISTINCT` działa na cały wiersz:** Jeśli napiszesz `SELECT DISTINCT id, marka`, to ponieważ każde `id` jest inne, duplikaty marek w ogóle nie znikną. Wypisuj w `SELECT` tylko te kolumny, których powtórzeń chcesz się pozbyć.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2025_01_12_SG.pdf`** *(baza: `piekarnia`)* – **Zapytanie 2:** `DISTINCT` + `ORDER BY ... DESC` (unikalne rodzaje wyrobów posortowane malejąco).
-* **`inf_03_2025_01_10_SG.pdf`** *(baza: `szachy`)* – **Zapytanie 1 i 2:** sortowanie malejące po rankingu (`ORDER BY ranking DESC`) oraz losowanie 2 rekordów (`ORDER BY RAND() LIMIT 2`).
+* **`inf_03_2025_01_12_SG.pdf`** *(baza: `piekarnia`, [plik SQL](./sql_pliki/inf03_2025_01_12__baza.sql))* – **Zapytanie 2:** `DISTINCT` + `ORDER BY ... DESC` (unikalne rodzaje wyrobów posortowane malejąco).
+* **`inf_03_2025_01_10_SG.pdf`** *(baza: `szachy`, [plik SQL](./sql_pliki/inf03_2025_01_10__szachy.sql))* – **Zapytanie 1 i 2:** sortowanie malejące po rankingu (`ORDER BY ranking DESC`) oraz losowanie 2 rekordów (`ORDER BY RAND() LIMIT 2`).
 
 ## 6. Obliczenia w `SELECT` i aliasy (`AS`)
 
@@ -436,8 +436,8 @@ FROM towary;
 > 3. **Dokładność nazwy:** Alias musi być przepisany co do znaku z treści polecenia (z zachowaniem wielkich liter i polskich znaków, np. `'Średnia cena'`).
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2023_01_01_SG.pdf`** *(baza: `malarz`)* – **Zapytanie 2:** dzielenie kolumn (`cena / pojemnosc`) z aliasem ze spacją `'cena jednostkowa'`.
-* **`inf_03_2024_06_02_SG.pdf`** *(baza: `chat`)* – **Zapytanie 2:** obliczenie średniego roku urodzenia z zaokrągleniem w dół i aliasem `'Średni rok urodzenia'`.
+* **`inf_03_2023_01_01_SG.pdf`** *(baza: `malarz`, [plik SQL](./sql_pliki/inf03_2023_01_01__malarz.sql))* – **Zapytanie 2:** dzielenie kolumn (`cena / pojemnosc`) z aliasem ze spacją `'cena jednostkowa'`.
+* **`inf_03_2024_06_02_SG.pdf`** *(baza: `chat`, [plik SQL](./sql_pliki/inf03_2024_06_02__baza.sql))* – **Zapytanie 2:** obliczenie średniego roku urodzenia z zaokrągleniem w dół i aliasem `'Średni rok urodzenia'`.
 
 ## 7. Funkcje agregujące i grupowanie (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP BY`, `HAVING`)
 
@@ -566,8 +566,8 @@ HAVING SUM(kwota) >= 500;
 > 3. **`COUNT(*)` vs `COUNT(kolumna)`:** `COUNT(*)` liczy wszystkie wiersze (również z pustymi polami `NULL`), natomiast `COUNT(telefon)` zliczy tylko te wiersze, które mają wpisany numer telefonu (pominie `NULL`).
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2026_06_12_SG.pdf`** *(baza: `rowery`)* – **Zapytanie 2:** `MIN`, `AVG`, `MAX` z grupowaniem `GROUP BY` dla każdego producenta i aliasami (`'najtańszy'`, `'średnia cena'`, `'najdroższy'`).
-* **`inf_03_2024_06_06_SG.pdf`** *(baza: `konferencja`)* – **Zapytanie 2:** trzy agregacje w jednym zapytaniu (`AVG`, `SUM`, `COUNT`) z aliasami ze spacjami. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiła klauzula `HAVING`.)*
+* **`inf_03_2026_06_12_SG.pdf`** *(baza: `rowery`, [plik SQL](./sql_pliki/inf03_2026_06_12__rowery.sql))* – **Zapytanie 2:** `MIN`, `AVG`, `MAX` z grupowaniem `GROUP BY` dla każdego producenta i aliasami (`'najtańszy'`, `'średnia cena'`, `'najdroższy'`).
+* **`inf_03_2024_06_06_SG.pdf`** *(baza: `konferencja`, [plik SQL](./sql_pliki/inf03_2024_06_06__baza.sql))* – **Zapytanie 2:** trzy agregacje w jednym zapytaniu (`AVG`, `SUM`, `COUNT`) z aliasami ze spacjami. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiła klauzula `HAVING`.)*
 
 ## 8. Relacje i łączenie tabel (`INNER JOIN`, `LEFT JOIN`)
 
@@ -690,8 +690,8 @@ LEFT JOIN Wynik ON Zlecenie.id = Wynik.idZlecenia;
 > 3. **Kolejność w `LEFT JOIN`:** Ma znaczenie! `A LEFT JOIN B` zachowa wszystkie wiersze z tabeli **A**. Jeśli zamienisz je miejscami, wynik będzie inny.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2026_06_08_SG.pdf`** *(baza: `bazagier`)* – **Zapytanie 2 i 3:** `LEFT JOIN` z `GROUP BY` (wszyscy producenci, nawet z zerową liczbą gier) oraz złożone łączenie 3 tabel (`gry`, `producenci`, `wydawcy`).
-* **`inf_03_2026_06_10_SG.pdf`** *(baza: `laboratorium`)* – **Zapytanie 4:** łączenie 3 tabel (`Pacjent` – `Zlecenie` – `Wynik`) z użyciem `LEFT JOIN` (wszystkie zlecenia niezależnie od tego, czy mają wynik).
+* **`inf_03_2026_06_08_SG.pdf`** *(baza: `bazagier`, [plik SQL](./sql_pliki/inf03_2026_06_08__bazagier.sql))* – **Zapytanie 2 i 3:** `LEFT JOIN` z `GROUP BY` (wszyscy producenci, nawet z zerową liczbą gier) oraz złożone łączenie 3 tabel (`gry`, `producenci`, `wydawcy`).
+* **`inf_03_2026_06_10_SG.pdf`** *(baza: `laboratorium`, [plik SQL](./sql_pliki/inf03_2026_06_10__laboratorium.sql))* – **Zapytanie 4:** łączenie 3 tabel (`Pacjent` – `Zlecenie` – `Wynik`) z użyciem `LEFT JOIN` (wszystkie zlecenia niezależnie od tego, czy mają wynik).
 
 ## 9. Modyfikacja danych i struktury (`INSERT`, `UPDATE`, `DELETE`, `ALTER TABLE`, `CREATE TABLE`)
 
@@ -817,8 +817,8 @@ CREATE TABLE promocje (
 > 3. **Kolejność wartości w `INSERT`:** Wartości w `VALUES (...)` muszą dokładnie odpowiadać kolejnością i liczbą kolumnom wypisanym po nazwie tabeli.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2025_06_04_SG.pdf`** *(baza: `przewozy`)* – **Zapytanie 2 i 3:** wstawianie nowego rekordu (`INSERT INTO`) oraz usuwanie wskazanego wiersza (`DELETE FROM ... WHERE id_zadania = 2`).
-* **`inf_03_2023_01_03_SG.pdf`** *(baza: `kwiaciarnia`)* – **Zapytanie 4:** tworzenie nowej tabeli `klienci` (`CREATE TABLE` z `AUTO_INCREMENT`, `PRIMARY KEY`, `NOT NULL`, `VARCHAR(15)`).
+* **`inf_03_2025_06_04_SG.pdf`** *(baza: `przewozy`, [plik SQL](./sql_pliki/inf03_2025_06_04__baza.sql))* – **Zapytanie 2 i 3:** wstawianie nowego rekordu (`INSERT INTO`) oraz usuwanie wskazanego wiersza (`DELETE FROM ... WHERE id_zadania = 2`).
+* **`inf_03_2023_01_03_SG.pdf`** *(baza: `kwiaciarnia`, [plik SQL](./sql_pliki/inf03_2023_01_03__kwiaciarnia.sql))* – **Zapytanie 4:** tworzenie nowej tabeli `klienci` (`CREATE TABLE` z `AUTO_INCREMENT`, `PRIMARY KEY`, `NOT NULL`, `VARCHAR(15)`).
 
 ## 10. Widoki / perspektywy (`CREATE VIEW`)
 
@@ -858,7 +858,7 @@ WHERE id_pomieszczenia = 1;
 > 3. **Sprawdzenie efektu:** Po utworzeniu widoku pojawi się on w lewym panelu phpMyAdmin w zakładce **Widoki** — możesz go też odpytać jak zwykłą tabelę: `SELECT * FROM pomieszczenie1;`.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2026_06_03_SG.pdf`** *(baza: `sklep`)* – **Zapytanie 2 i 3:** utworzenie widoku (perspektywy) `komody` (`CREATE VIEW ... AS`) dla kategorii równej 3 oraz wykorzystanie tego widoku w kolejnym zapytaniu `SELECT` do obliczenia `AVG`, `MIN` i `MAX`.
+* **`inf_03_2026_06_03_SG.pdf`** *(baza: `sklep`, [plik SQL](./sql_pliki/inf03_2026_06_03__sklep.sql))* – **Zapytanie 2 i 3:** utworzenie widoku (perspektywy) `komody` (`CREATE VIEW ... AS`) dla kategorii równej 3 oraz wykorzystanie tego widoku w kolejnym zapytaniu `SELECT` do obliczenia `AVG`, `MIN` i `MAX`.
 
 ## 11. Użytkownicy i uprawnienia (`CREATE USER`, `GRANT`, `REVOKE`)
 
@@ -941,5 +941,5 @@ REVOKE UPDATE ON sklep.towary FROM 'kierownik'@'localhost';
 > 4. **Kropka i gwiazdka (`baza.*`):** Jeśli polecenie dotyczy całej bazy (wszystkich tabel), pisz `nazwa_bazy.*`, a nie samo `nazwa_bazy`.
 
 ### 📝 Arkusze do przećwiczenia
-* **`inf_03_2022_06_02_SG.pdf`** *(baza: `samochody`)* – **Zapytanie 4 i 5:** utworzenie użytkownika (`CREATE USER 'jan'@'localhost'`) oraz nadanie praw (`GRANT SELECT, INSERT, UPDATE`) do tabeli `samochody`.
-* **`inf_03_2024_01_05_SG.pdf`** *(baza: `salon`)* – **Zapytanie 3 i 4:** utworzenie użytkownika (`CREATE USER 'kosmetyczka'@'localhost'`) oraz nadanie uprawnień (`GRANT SELECT, UPDATE`) do tabeli `salon.uslugi`. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiło polecenie `REVOKE`.)*
+* **`inf_03_2022_06_02_SG.pdf`** *(baza: `samochody`, [plik SQL](./sql_pliki/inf03_2022_06_02__baza.sql))* – **Zapytanie 4 i 5:** utworzenie użytkownika (`CREATE USER 'jan'@'localhost'`) oraz nadanie praw (`GRANT SELECT, INSERT, UPDATE`) do tabeli `samochody`.
+* **`inf_03_2024_01_05_SG.pdf`** *(baza: `salon`, [plik SQL](./sql_pliki/inf03_2024_01_05__egzamin.sql))* – **Zapytanie 3 i 4:** utworzenie użytkownika (`CREATE USER 'kosmetyczka'@'localhost'`) oraz nadanie uprawnień (`GRANT SELECT, UPDATE`) do tabeli `salon.uslugi`. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiło polecenie `REVOKE`.)*
