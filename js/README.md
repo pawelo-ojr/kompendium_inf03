@@ -14,6 +14,7 @@ Każdy dział został rozbity na pojedyncze zagadnienie i składa się ze **wzor
 7. [Obsługa `<input type="file">` i pobieranie `src` zdjęcia](#7-obsługa-input-typefile-i-pobieranie-src-zdjęcia)
 8. [Dynamiczne tworzenie elementów (`createElement`, `appendChild`)](#8-dynamiczne-tworzenie-elementów-createelement-appendchild)
 9. [Tablice i obiekty z `dane.json` (od podstaw do pełnych zadań CKE)](#9-tablice-i-obiekty-z-danejson-od-podstaw-do-pełnych-zadań-cke)
+10. [Aktywacja i dezaktywacja kontrolek (`disabled = true / false`)](#10-aktywacja-i-dezaktywacja-kontrolek-disabled--true--false)
 
 ---
 
@@ -1211,3 +1212,133 @@ console.log(pacjenci.recepty[1].kod);  // "4634"
 ### 📝 Arkusze do przećwiczenia
 * **`inf_03_2026_06_11_SG.pdf`** – **Skrypt 1 i 2 (*Atlas drzew*):** dwie tablice równoległe z `do_strony.txt`, wyszukiwanie przez `indexOf()` oraz tworzenie elementów DOM (`h2`, `p.opis`).
 * **`inf_03_2026_06_06_SG.pdf`** – **Skrypt (*Konto pacjenta*):** zagnieżdżona tablica obiektów z `dane.json`, pętla po `.length` oraz warunkowe pomijanie pustych pól `lek2` i `lek3`.
+
+---
+
+## 10. Aktywacja i dezaktywacja kontrolek (`disabled = true / false`)
+
+Na egzaminie INF.03 pojawia się czasem wymaganie, aby **część pól formularza była na starcie zablokowana** (użytkownik nie może w nie kliknąć ani nic wpisać), a **aktywowała się dopiero po kliknięciu przycisku lub zaznaczeniu zgody**. Służy do tego atrybut HTML `disabled` oraz odpowiadająca mu właściwość logiczna `.disabled` w JavaScript.
+
+### Wzór składni
+
+```html
+<!-- 1. Stan początkowy w HTML — kontrolki nieaktywne na starcie strony -->
+<input type="number" id="osoby" value="2" disabled>
+<select id="wylot" disabled>
+    <option>Warszawa</option>
+    <option>Kraków</option>
+</select>
+<button type="button" id="wyslij" disabled>Wyślij</button>
+```
+
+```javascript
+// 2. Włączanie i wyłączanie kontrolek w JS bezpośrednio po id
+document.getElementById("osoby").disabled = true;   // dezaktywuje (blokuje) kontrolkę
+document.getElementById("osoby").disabled = false;  // aktywuje (odblokowuje) kontrolkę
+document.getElementById("wylot").disabled = false;  // odblokowuje listę <select>
+document.getElementById("wyslij").disabled = false; // odblokowuje przycisk <button>
+```
+
+> 💡 **Które znaczniki obsługują `.disabled`?** Właściwość `.disabled` działa na wszystkich kontrolkach formularza: `<input>` (w tym `text`, `number`, `checkbox`, `radio`), `<select>`, `<textarea>` oraz `<button>`. Każdą z nich możesz pobrać po `id` przez `document.getElementById("...")`.
+
+---
+
+### Jak czytać polecenie CKE? (Analiza przykładów)
+
+#### Przykład A — odblokowanie przycisku po zaznaczeniu zgody (`checkbox`)
+> **Polecenie:**  
+> *„Przycisk **Wyślij** jest domyślnie **nieaktywny**. Po zaznaczeniu pola wyboru **Akceptuję regulamin** przycisk staje się **aktywny**, a po odznaczeniu ponownie się blokuje.”*
+
+Co dokładnie przekładamy na kod:
+*   **„Przycisk jest domyślnie nieaktywny”** → `<button type="button" id="przycisk" disabled>Wyślij</button>`
+*   **„Po zaznaczeniu / odznaczeniu pola wyboru”** → zdarzenie `onchange` na `<input type="checkbox">`
+*   **Logika odwrotności:** gdy `zgoda.checked` ma wartość `true`, to `przycisk.disabled` ma mieć wartość `false` (czyli `!zgoda.checked`)
+
+```html
+<label><input type="checkbox" id="zgoda" onchange="przelaczPrzycisk()"> Akceptuję regulamin</label><br>
+<button type="button" id="przycisk" disabled>Wyślij</button>
+
+<script>
+    function przelaczPrzycisk() {
+        let czyZaznaczono = document.getElementById("zgoda").checked;
+        document.getElementById("przycisk").disabled = !czyZaznaczono;
+    }
+</script>
+```
+
+#### Przykład B — przełączanie aktywności całych sekcji formularza (`INF.03-04-26.06-SG`)
+> **Polecenie (skrócone z arkusza *Biuro turystyczne*):**  
+> *„W pierwszej sekcji znajdują się pola **Imię** i **Nazwisko** (aktywne na starcie). W drugiej sekcji znajdują się kontrolki: **Liczba osób** (`number`), **Miejsce wylotu** (`select`) oraz trzy pola opcji (`radio`) — wszystkie **nieaktywne** na starcie.  
+> Po kliknięciu przycisku **Uczestnik** kolor tła przycisku zmienia się na `DodgerBlue`, przycisku **Rezerwacja** na `SkyBlue`, kontrolki pierwszej sekcji są **aktywowane**, a kontrolki drugiej sekcji są **nieaktywne**. Po kliknięciu przycisku **Rezerwacja** kolory i aktywność sekcji zamieniają się miejscami.”*
+
+Co dokładnie przekładamy na kod:
+*   **„w drugiej sekcji … wszystkie są nieaktywne na starcie”** → do każdego `<input>` i `<select>` w drugiej sekcji dopisujemy w HTML unikalne `id` oraz atrybut `disabled`.
+*   **„kontrolki pierwszego/drugiego bloku sekcji są aktywowane / nieaktywne”** → każdą kontrolkę pobieramy przez `document.getElementById("...")` i ustawiamy jej `.disabled = false` lub `.disabled = true`.
+*   **„Zmieniane są kolory tła przycisków”** → zmieniamy `style.backgroundColor` na `"DodgerBlue"` lub `"SkyBlue"`.
+
+```html
+<nav>
+    <button type="button" id="btnUczestnik" style="background-color: DodgerBlue;" onclick="pokazUczestnika()">Uczestnik</button>
+    <button type="button" id="btnRezerwacja" onclick="pokazRezerwacje()">Rezerwacja</button>
+</nav>
+
+<section id="sekcja1">
+    <h3>Dane Klienta</h3>
+    <input type="text" id="imie" placeholder="Imię">
+    <input type="text" id="nazwisko" placeholder="Nazwisko">
+</section>
+
+<section id="sekcja2">
+    <h3>Dane rezerwacji</h3>
+    <input type="number" id="osoby" min="1" max="4" value="2" disabled>
+    <select id="wylot" disabled>
+        <option>Warszawa</option>
+        <option>Kraków</option>
+        <option>Wrocław</option>
+    </select>
+    <label><input type="radio" name="wyzywienie" id="sniadania" checked disabled> Śniadania</label>
+    <label><input type="radio" name="wyzywienie" id="obiadokolacje" disabled> Śniadania i obiadokolacje</label>
+    <label><input type="radio" name="wyzywienie" id="allInclusive" disabled> All inclusive</label>
+</section>
+
+<script>
+    function pokazUczestnika() {
+        document.getElementById("btnUczestnik").style.backgroundColor = "DodgerBlue";
+        document.getElementById("btnRezerwacja").style.backgroundColor = "SkyBlue";
+
+        document.getElementById("imie").disabled = false;
+        document.getElementById("nazwisko").disabled = false;
+
+        document.getElementById("osoby").disabled = true;
+        document.getElementById("wylot").disabled = true;
+        document.getElementById("sniadania").disabled = true;
+        document.getElementById("obiadokolacje").disabled = true;
+        document.getElementById("allInclusive").disabled = true;
+    }
+
+    function pokazRezerwacje() {
+        document.getElementById("btnUczestnik").style.backgroundColor = "SkyBlue";
+        document.getElementById("btnRezerwacja").style.backgroundColor = "DodgerBlue";
+
+        document.getElementById("imie").disabled = true;
+        document.getElementById("nazwisko").disabled = true;
+
+        document.getElementById("osoby").disabled = false;
+        document.getElementById("wylot").disabled = false;
+        document.getElementById("sniadania").disabled = false;
+        document.getElementById("obiadokolacje").disabled = false;
+        document.getElementById("allInclusive").disabled = false;
+    }
+</script>
+```
+
+---
+
+> ⚠️ **Pułapki CKE:**  
+> 1. **Odwrotna logika `true` i `false`:** Właściwość nazywa się `disabled` (*wyłączony*), więc **`disabled = true` blokuje kontrolkę**, a **`disabled = false` ją aktywuje** — nie myl jej z nieistniejącą właściwością `.enabled`!  
+> 2. **Cudzysłowy wokół wartości logicznej (`"false"` zamiast `false`):** Zapis `pole.disabled = "false";` **zablokuje** kontrolkę, bo każdy niepusty tekst w JS jest traktowany jako prawda (*truthy*). Zawsze pisz `true` i `false` **bez cudzysłowów**.  
+> 3. **Pominięcie części kontrolek w sekcji (np. `<select>` lub każdego `radio`):** Gdy arkusz każe zablokować lub odblokować całą sekcję, pamiętaj o ustawieniu `.disabled` dla **każdej** kontrolki po jej `id` — w tym dla listy `<select>` i każdego z trzech przycisków `radio` z osobna.  
+> 4. **Brak atrybutu `disabled` w HTML na starcie:** Jeśli pole ma być nieaktywne od razu po otwarciu strony, musisz dopisać atrybut `disabled` bezpośrednio w kodzie HTML — sam skrypt podpięty pod przycisk zadziała dopiero po kliknięciu.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_04_SG.pdf`** – **Funkcje przycisków „Uczestnik” i „Rezerwacja”:** kontrolki w drugiej sekcji (`input`, `select`, 3 pola `radio`) są nieaktywne na starcie (`disabled`), a kliknięcie przycisków przełącza aktywność kontrolek między pierwszą a drugą sekcją (`disabled = true` / `false`).
