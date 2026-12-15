@@ -40,6 +40,9 @@ W przeciwieństwie do zwykłego pliku `.html`, kodu PHP przeglądarka **nie potr
 2. Utwórz w folderze plik **`przeglądarka.txt`** z nazwą przeglądarki, w której testowałeś działanie strony (zgodnie z uwagą na końcu arkusza).
 3. Przed oddaniem sprawdź listę plików na ostatniej stronie arkusza — czy żaden plik `.php`, `.css` ani obrazek nie został tylko w `htdocs`.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2023_01_02_SG.pdf`** *(baza: `wynajem`)* – sekcja ogólna dotycząca wszystkich 53 arkuszy PHP; prosty arkusz startowy do przećwiczenia pracy w `htdocs`, uruchamiania przez `localhost` i wyświetlenia wierszy tabeli z bazy.
+
 ---
 
 ## 1. Podstawy PHP (znaczniki, zmienne, wyświetlanie)
@@ -124,6 +127,10 @@ Co dokładnie przekładamy na kod:
 > 3. **Wielkość liter w zmiennych:** `$Cena` i `$cena` to dla PHP dwie zupełnie różne zmienne.  
 > 4. **Pojedyncze apostrofy nie czytają zmiennych:** Zapis `echo 'Cena: $cena';` wypisze dosłownie napis `$cena` zamiast liczby. Jeśli wrzucasz zmienną w środek napisu, używaj podwójnych cudzysłowów `"..."`.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_01_03_SG.pdf`** *(baza: `kalendarz`)* – **Skrypt 1 i 2:** zmienne, formatowanie daty, mapowanie polskich dni tygodnia i wypisywanie tekstu z użyciem `echo`.
+* **`inf_03_2025_06_06_SG.pdf`** *(baza: `biblioteka`)* – **Skrypt 1:** pętla powtarzająca 20 razy grafikę `obraz.png` bez odwołań do bazy danych.
+
 ---
 
 ## 2. Łączenie z bazą danych (`mysqli_connect`, `mysqli_close`)
@@ -179,6 +186,10 @@ Co dokładnie przekładamy na kod:
 > 2. **Spacja zamiast pustego hasła:** Hasło puste to `""`, a **nie** `" "`. Spacja w środku wyrzuci błąd autoryzacji *Access denied for user 'root'@'localhost'*.  
 > 3. **Literówka w nazwie bazy:** Jeśli w phpMyAdmin nazwałeś bazę `sklep`, a w kodzie wpisałeś `Sklep2`, dostaniesz błąd *Unknown database*.  
 > 4. **Kilka skryptów na jednej stronie:** Jeśli w jednym pliku masz Skrypt 1 i Skrypt 2, najbezpieczniej w każdym z nich osobno otworzyć i zamknąć połączenie — albo otworzyć je raz na górze strony, a `mysqli_close($polaczenie);` wrzucić dopiero w ostatnim skrypcie na dole pliku.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_06_03_SG.pdf`** *(baza: `biblioteka`)* – pojedynczy, czysty schemat `mysqli_connect("localhost", "root", "", "biblioteka")` → `mysqli_query` → `mysqli_close`.
+* **`inf_03_2026_01_01_SG.pdf`** *(baza: `samochody`)* – **Skrypt 1 i 2:** obsługa dwóch zapytań w obrębie jednego połączenia i poprawne zamknięcie połączenia na końcu.
 
 ---
 
@@ -371,6 +382,10 @@ Co dokładnie przekładamy na kod:
 > 3. **Wstawienie `<table>` lub `<ul>` wewnątrz `while`:** Jeśli wrzucisz `<ul>` do środka pętli, PHP wygeneruje 10 osobnych list po 1 elemencie zamiast jednej listy z 10 elementami.  
 > 4. **Podwójne cudzysłowy w podwójnych cudzysłowach:** Zapis `echo "<div class="karta">";` od razu wyrzuci błąd *Parse error*. Wewnątrz `echo "..."` dla atrybutów HTML zawsze używaj pojedynczych apostrofów: `echo "<div class='karta'>";`.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2024_06_04_SG.pdf`** *(baza: `galeria`)* – **Skrypt 1:** pętla `while` generująca karty `<div>` z `<img>`, `<h3>`, warunkiem `if/else` (powyżej 40 polubień) oraz odnośnikiem pobierania.
+* **`inf_03_2025_06_10_SG.pdf`** *(baza: `szkolenia`)* – **Skrypt 1 i 2:** generowanie wierszy tabeli `<tr><td>` z obrazkami oraz wypełnianie listy rozwijanej opcjami `<option>`.
+
 ---
 
 ## 4. Formularze i odbieranie danych (`$_POST`, `isset`, `empty`)
@@ -528,6 +543,10 @@ Co dokładnie przekładamy na kod:
 > 3. **Brak apostrofów wokół zmiennej tekstowej w SQL:** W zapytaniu `$zapytanie = "... WHERE marka = '$marka';";` zmienna tekstowa **musi** być w apostrofach `'...'`. Bez nich SQL wyrzuci błąd składni.  
 > 4. **Przycisk bez `type="submit"`:** Jeśli przycisk ma `type="button"`, w ogóle nie wyśle formularza. Zawsze używaj `<button type="submit">` lub `<input type="submit">`.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_01_06_SG.pdf`** *(baza: `choroby`)* – **Skrypt 2 i 3:** lista `<select>` z `value=id` oraz filtrowanie zapytań tylko po wysłaniu formularza (`isset($_POST[...])`).
+* **`inf_03_2025_01_09_SG.pdf`** *(baza: `zdobywcy`)* – **Skrypt 2:** wstawianie rekordu (`INSERT`) z formularza dopiero po sprawdzeniu, że pola zostały podane (`!empty()`).
+
 ---
 
 ## 5. Przesyłanie danych w linku (`$_GET`)
@@ -675,6 +694,10 @@ Co dokładnie przekładamy na kod:
 > 2. **Znak `?` tylko raz:** Znak zapytania `?` oddziela nazwę pliku od parametrów i występuje w linku **tylko raz**. Każdy kolejny parametr doklejasz już przez `&` (błąd: `wynik.php?id=1?imie=Jan`).  
 > 3. **Brak wartości domyślnej przy wejściu na `index.php`:** Gdy link prowadzi do tej samej strony, przy pierwszym jej otwarciu w pasku adresu nie ma jeszcze `?id=...`. Zawsze obsłuż to przez `if (isset($_GET['id'])) ... else ...`, inaczej dostaniesz błąd *Undefined array key*.  
 > 4. **Zgodność nazw parametrów:** Jeśli w linku napisałeś `?idKontynent=6`, to w PHP musisz odebrać `$_GET['idKontynent']`, a nie `$_GET['id']`.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_02_SG.pdf`** *(baza: `wodospady`)* – **Skrypt 1 i 2:** przekazywanie parametru `id` w linku na tę samą stronę oraz odczyt `$_GET['id']` z wartością domyślną `6`.
+* **`inf_03_2026_01_04_SG.pdf`** *(baza: `matura`)* – **Skrypt 2 i 3:** przekazywanie trzech parametrów (`id`, `imie`, `nazwisko`) metodą `GET` z `index.php` do podstrony `wynik.php`.
 
 ---
 
@@ -826,3 +849,7 @@ Co dokładnie przekładamy na kod:
 > ⚠️ **Pułapki CKE:**  
 > 1. **Błąd `Cannot modify header information - headers already sent`:** Najczęstszy błąd przy `header()`, `session_start()` i `setcookie()`. Oznacza, że wywołałeś funkcję **za późno** — po znaczniku `<!DOCTYPE html>`, po `echo` albo nawet po jednej spacji przed `<?php`. Zawsze dawaj ten blok w **linii nr 1** pliku.  
 > 2. **Brak `session_start()` w jednym z plików:** Jeśli zapomnisz o `session_start()` w `wyniki.php` lub `wyloguj.php`, PHP nie zobaczy `$_SESSION['uzytkownik']` i logowanie/wylogowanie nie zadziała. > 3. **Ciasteczko działa dopiero po odświeżeniu:** Po wywołaniu `setcookie()` tablica `$_COOKIE` uzupełni się dopiero przy **kolejnym załadowaniu strony** (nie jest dostępna w tej samej sekundzie, w której ją tworzysz).
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_10_SG.pdf`** *(baza: `laboratorium`)* – **Skrypty 1, 2 i 4:** pełny system logowania z `session_start()`, `$_SESSION`, `unset()`, `session_destroy()` oraz przekierowaniami `header("Location: ...")` między `login.php`, `wyniki.php` i `wyloguj.php`.
+* **`inf_03_2025_06_11_SG.pdf`** *(baza: `opony`)* – automatyczne odświeżanie strony co 10 sekund za pomocą `header("refresh: 10;")`. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiły zadania z `setcookie` / `$_COOKIE`.)*

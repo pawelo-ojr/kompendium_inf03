@@ -56,6 +56,9 @@ Jeśli klikasz przycisk i *„nic się nie dzieje”*, **nie zgaduj** — od raz
 1. Sprawdź, czy w folderze z numerem zdającego są wszystkie pliki wymagane przez arkusz (`.html`, `.css`, `.js`, obrazki, `kwerendy.txt`, zrzuty ekranu).
 2. Utwórz plik **`przegladarka.txt`** z nazwą przeglądarki, w której sprawdzałeś działanie strony i skryptów.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2024_01_02_SG.pdf`** – sekcja ogólna dotycząca wszystkich 29 arkuszy JS; prosty arkusz bez bazy danych (`kontakt.html`) do przećwiczenia podpinania skryptu, zdarzenia przycisku i testowania w konsoli `F12`.
+
 ---
 
 ## 1. Podstawy JS (zmienne, funkcje, zdarzenia i konwersja na liczby)
@@ -132,6 +135,10 @@ Co dokładnie przekładamy na kod:
 > 1. **Sklejanie tekstu zamiast dodawania liczb (`"5" + "3" = "53"`):** Wszystko, co pobierzesz z `.value` w HTML, ma typ **tekstowy (`string`)** — nawet z `<input type="number">`. Jeśli dodasz dwie wartości bez `Number()`, JS sklei napisy (`"5" + "3"` da `"53"` zamiast `8`).  
 > 2. **Przycisk bez `type="button"` wewnątrz `<form>`:** Domyślny `<button>` wewnątrz znacznika `<form>` ma typ `submit` — po kliknięciu przeładuje całą stronę i skasuje wynik JS! Jeśli nie wysyłasz formularza do PHP, zawsze dopisuj `<button type="button" onclick="...">` albo `<input type="button" ...>`.  
 > 3. **Wielkość liter:** `getElementById`, `Math.ceil`, `innerHTML` — JS ściśle rozróżnia wielkie i małe litery (`getElementByID` z wielkim `D` nie zadziała).
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2023_01_01_SG.pdf`** – **Skrypt (`cena.html`):** konwersja wartości z pola liczbowego (`Number()`), dzielenie i zaokrąglanie w górę funkcją `Math.ceil()` (liczba puszek farby).
+* **`inf_03_2025_01_01_SG.pdf`** – **Skrypt (`raty.html`):** pobieranie danych liczbowych, obliczanie kosztu całkowitego oraz wysokości jednej raty.
 
 ---
 
@@ -262,6 +269,10 @@ Co dokładnie przekładamy na kod:
 > 2. **`name` zamiast `id` w `getElementById()`:** W PHP formularz czyta atrybut `name`, ale `document.getElementById("...")` szuka **wyłącznie** atrybutu `id`.  
 > 3. **Pobieranie `.value` poza funkcją (na starcie pliku):** Jeśli napiszesz `let imie = document.getElementById("imie").value;` na samej górze skryptu zamiast wewnątrz funkcji, zmienna zapamięta pusty tekst ze startu strony i nigdy się nie zaktualizuje po wpisaniu danych przez użytkownika.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2024_01_05_SG.pdf`** – **Skrypt (`twarz.html`):** zliczanie łącznej ceny zabiegów wybranych za pomocą pól `checkbox` z użyciem `.checked`.
+* **`inf_03_2026_06_12_SG.pdf`** – **Skrypt 1 i 2:** odczyt suwaka `range` (`.value`) oraz wybór współczynnika przez pola `radio` (`.checked`) do obliczenia rozmiaru ramy roweru.
+
 ---
 
 ## 3. Wyświetlanie wyników i zmiana stylów (`innerHTML`, `textContent`, `style`, `classList`)
@@ -344,6 +355,10 @@ Co dokładnie przekładamy na kod:
 > 1. **Myślniki w nazwach CSS:** W CSS piszesz `font-size`, `background-color`, `text-decoration`, ale w JS **myślnik oznacza odejmowanie**! Zawsze zamieniaj go na wielką literę (*camelCase*): `fontSize`, `backgroundColor`, `textDecoration`.  
 > 2. **Brak jednostki przy rozmiarze:** Zapis `cytat.style.fontSize = 150;` nie zadziała. Zawsze dopisuj jednostkę jako tekst: `rozmiar + "%"` lub `rozmiar + "px"`.  
 > 3. **Nadpisanie zamiast dopisania (`=` vs `+=`):** Jeśli masz w bloku wypisywać kolejne komunikaty pod sobą i użyjesz `=`, każdy nowy komunikat skasuje poprzedni. Użyj `+=`, gdy chcesz dopisywać do istniejącej treści.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2024_06_08_SG.pdf`** – **Funkcja paska postępu:** dynamiczna zmiana `style.width` po utracie fokusa oraz wypisywanie wartości formularza w konsoli.
+* **`inf_03_2026_06_04_SG.pdf`** – **Funkcje przycisków:** dynamiczna zmiana `style.backgroundColor` przycisków (`DodgerBlue` / `SkyBlue`) i aktywowanie/dezaktywowanie kontrolek formularza.
 
 ---
 
@@ -446,6 +461,10 @@ Co dokładnie przekładamy na kod:
 > 2. **Użycie `visibility: hidden` przy zakładkach/krokach:** Jeśli w formularzu 3-krokowym ukryjesz krok 1 przez `visibility: hidden`, to krok 2 pojawi się daleko w dole strony pod wielką pustą dziurą. Do zakładek i przełączanych sekcji zawsze używaj `display: none` / `block`.  
 > 3. **Brak cudzysłowów wokół wartości:** Zapis `blok.style.display = none;` wyrzuci błąd *ReferenceError: none is not defined*. Wartości stylów w JS są zawsze tekstami w cudzysłowie (`"none"`, `"block"`).
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2024_06_06_SG.pdf`** – **Formularz wielokrokowy:** ukrywanie kolejnych bloków 1–3 i pokazywanie następnego poprzez `style.display` (`"none"` / `"block"`).
+* **`inf_03_2025_06_08_SG.pdf`** – **Zakładki nawigacji:** przełączanie widoczności trzech sekcji oraz koloru tła po kliknięciu w blok nawigacyjny. *(Uwaga: w analizowanym zbiorze 80 arkuszy wszystkie zadania ukrywają elementy przez `display`, bez `visibility: hidden/visible`.)*
+
 ---
 
 ## 5. Instrukcje warunkowe i walidacja formularzy (`if / else`, operatory logiczne)
@@ -542,6 +561,10 @@ if (kwota > 100) {
 > 1. **Pojedyncze `=` zamiast `===` lub `==` w warunku:** Zapis `if (login = "")` **nie porównuje**, tylko nadpisuje zmienną `login` pustym napisem i psuje działanie skryptu. Do porównania zawsze używaj `==` lub `===`.  
 > 2. **Błędny zapis przedziału `if (50 <= kwota <= 100)`:** W JS (inaczej niż w matematyce!) taki zapis nie działa! Przedział dwóch warunków zawsze łączysz przez `&&`: `if (kwota >= 50 && kwota <= 100)`.  
 > 3. **Dwa osobne `if` zamiast `if ... else if`:** Przy walidacji, gdy wstawisz osobne `if`, drugi komunikat błędu nadpisze pierwszy w tym samym akapicie.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2024_01_01_SG.pdf`** – **Skrypt (`kontakt.html`):** walidacja zaznaczenia regulaminu (`!checked`), różne kolory komunikatu (`red` vs `Navy`) oraz `.toUpperCase()`.
+* **`inf_03_2025_01_02_SG.pdf`** – **Skrypt (`koszty.html`):** warunek `if / else` sprawdzający wypełnienie obu pól edycyjnych oraz wybór stawki z tabeli dla typu panelu.
 
 ---
 
@@ -664,6 +687,10 @@ Co dokładnie przekładamy na kod:
 > 2. **Folder w ścieżce (np. `img/icon-off.png`):** Jeśli obrazki leżą w podfolderze `img/`, to `getAttribute("src")` zwróci `"img/icon-off.png"` (musisz wtedy porównywać pełny napis z HTML lub przy ustawianiu `ikona.src` też dopisać `"img/..."`). W przypadku `.includes("icon-off.png")` wystarczy sama nazwa pliku.  
 > 3. **Brak jednostek w `filter`:** `blur(5)` bez `px` nie zadziała (`blur(5px)` jest poprawne).
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_07_SG.pdf`** – **Plansza kółko i krzyżyk:** sprawdzanie aktualnego obrazka w komórce (`nic.png` — ćwiczenie `getAttribute("src")` / `.includes()`) i podmiana na `o.png` / `x.png`.
+* **`inf_03_2024_06_12_SG.pdf`** – **Transformacje obrazów:** nakładanie i zdejmowanie filtrów CSS (`style.filter`: `blur`, `sepia`, `invert`, `grayscale`, `opacity`, `brightness`, `none`).
+
 ---
 
 ## 7. Obsługa `<input type="file">` i pobieranie `src` zdjęcia
@@ -774,6 +801,10 @@ Co dokładnie przekładamy na kod:
 > 3. **Zapomnienie indeksu `[0]` lub sprawdzenia `length > 0`:** Przy pierwszym sposobie `pole.files.name` da `undefined` — musisz pisać **`pole.files[0].name`** i zabezpieczyć się warunkiem `if (pole.files.length > 0)` na wypadek anulowania wyboru pliku.  
 > 4. **Testowanie na zdjęciu spoza folderu egzaminacyjnego:** Ponieważ do `src` trafia sama nazwa pliku (np. `"kot.jpg"`), przeglądarka szuka tego zdjęcia **obok pliku `.html`**. Podczas testów wybieraj wyłącznie obrazki z folderu roboczego!
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_06_05_SG.pdf`** – **Skrypt:** pobranie nazwy wybranego pliku z `<input type="file">` (usunięcie `C:\fakepath\` lub `.files[0].name`) i utworzenie elementu `<img>`.
+* **`inf_03_2026_01_12_SG.pdf`** – **Skrypt:** oczyszczenie ścieżki z pola wyboru pliku, wyświetlenie komunikatu oraz dodanie miniatury `<img>` z klasą `miniatury`.
+
 ---
 
 ## 8. Dynamiczne tworzenie elementów (`createElement`, `appendChild`)
@@ -872,6 +903,10 @@ Gdy trzeba powtórzyć ten sam 3-krokowy schemat wiele razy, zamykamy go w pętl
 > 2. **Ostry nawias w `createElement()`:** Piszemy nazwę znacznika **bez nawiasów trójkątnych**, czyli `document.createElement("h2")`, a **nie** `document.createElement("<h2>")`.  
 > 3. **Kropka w `classList.add()`:** Piszemy samą nazwę klasy `element.classList.add("opis")`, a **nie** `element.classList.add(".opis")` (kropka sprawi, że styl CSS nie zadziała).  
 > 4. **Odwrotna kolejność w `appendChild`:** Zawsze **`rodzic.appendChild(dziecko)`** (np. `ul.appendChild(li)`), nigdy na odwrót.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_06_02_SG.pdf`** – **Skrypt listy zadań:** tworzenie nowego elementu `<li>` z treścią z inputa oraz dynamicznie podpiętym przyciskiem „Wykonane” (przekreślanie).
+* **`inf_03_2026_06_09_SG.pdf`** – **Skrypt 1–3:** dodawanie elementów listy po kliknięciu na blok z potrawą, czyszczenie listy i obsługa `alert`.
 
 ---
 
@@ -1172,3 +1207,7 @@ console.log(pacjenci.recepty[1].kod);  // "4634"
 > 4. **Sprawdzanie pustego leku bez warunku:** Bez `if (pacjenci.recepty[i].lek3 !== "")` na liście `<ol>` pojawi się pusty punkt `3.` (np. przy drugiej i trzeciej recepcie).  
 > 5. **Literówka w nazwie pola obiektu z `dane.json`:** JS rozróżnia wielkość liter (np. `lek1`, `data`, `kod`). Jeśli wpiszesz `pacjenci.recepty[i].Kod` wielką literą, na ekranie pojawi się `undefined`.  
 > 6. **Zapomnienie o `-1` w `indexOf()`:** Zapis `if (nazwy.indexOf(szukana))` dla pierwszego elementu z tablicy (indeks `0`) zadziała jak `false`, bo `0` oznacza w JS fałsz! Zawsze porównuj jawnie: **`if (indeks !== -1)`**.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_11_SG.pdf`** – **Skrypt 1 i 2 (*Atlas drzew*):** dwie tablice równoległe z `do_strony.txt`, wyszukiwanie przez `indexOf()` oraz tworzenie elementów DOM (`h2`, `p.opis`).
+* **`inf_03_2026_06_06_SG.pdf`** – **Skrypt (*Konto pacjenta*):** zagnieżdżona tablica obiektów z `dane.json`, pętla po `.length` oraz warunkowe pomijanie pustych pól `lek2` i `lek3`.

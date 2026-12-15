@@ -68,6 +68,10 @@ Zapytanie 2:
      2. **Wynik działania** pod spodem (tabela z rekordami dla `SELECT` albo zielony komunikat o zmodyfikowaniu wierszy / utworzeniu użytkownika dla `INSERT`, `UPDATE`, `ALTER`, `GRANT`).
    * Jeśli wykonujesz zapytanie `CREATE VIEW`, `ALTER TABLE` lub `CREATE USER` i na ekranie nie widać szczegółów, upewnij się, że uchwyciłeś zielony komunikat potwierdzający wykonanie polecenia bez błędów.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_01_SG.pdf`** *(baza: `islandia`)* – sekcja ogólna dotycząca wszystkich 77 arkuszy z bazą; na start: tworzenie bazy z jawnym kodowaniem `utf8_unicode_ci`, import pliku `.sql`, zrzut `import.png`, plik `kwerendy.txt` oraz zrzuty `kw1`–`kw4`.
+* **`inf_03_2025_06_03_SG.pdf`** *(baza: `biblioteka`)* – tworzenie bazy z zestawem polskich znaków, import z pliku `.sql` i dokumentacja wykonania zapytań w `kwerendy.txt` oraz zrzutach ekranu.
+
 ---
 ## 1. Podstawowy `SELECT` (wybieranie kolumn)
 
@@ -98,6 +102,10 @@ FROM pracownicy;
 ```
 
 > ⚠️ **Pułapka CKE:** Jeśli w poleceniu pada słowo **„jedynie”** lub **„wyłącznie”**, użycie `SELECT *` jest błędem. Zawsze sprawdzaj dokładną pisownię nazw kolumn w strukturze tabeli (np. czy jest `imie`, czy `imie_pracownika`).
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2023_01_02_SG.pdf`** *(baza: `wynajem`)* – **Zapytanie 1:** wybieranie wszystkich wierszy i kolumn (`SELECT * FROM pokoje`).
+* **`inf_03_2024_06_03_SG.pdf`** *(baza: `rzeki`)* – **Zapytanie 1:** wybieranie jedynie wskazanych pól (`nazwa`, `rzeka`, `stanAlarmowy`) z tabeli `wodowskazy` bez filtrowania.
 
 ---
 
@@ -148,6 +156,11 @@ WHERE data = '2024-05-23';
 ```
 
 > ⚠️ **Pułapka CKE:** Tekst i daty **muszą** być w apostrofach (np. `nazwa = 'Markery 4 szt.'`, `data = '2024-05-23'`). Brak apostrofów przy dacie sprawi, że SQL potraktuje ją jak odejmowanie (`2024 - 5 - 23`) i zwróci puste wyniki bez komunikatu o błędzie.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_01_09_SG.pdf`** *(baza: `paznokcie`)* – **Zapytanie 1 i 2:** proste filtrowanie `WHERE` liczbowe (ważni klienci) oraz z datą (`2024-05-23`).
+* **`inf_03_2025_06_11_SG.pdf`** *(baza: `opony`)* – **Zapytanie 2:** filtrowanie po konkretnym numerze katalogowym (`= 9`).
+
 ## 3. Łączenie warunków (`AND`, `OR`, `NOT`)
 
 Gdy jeden warunek w `WHERE` nie wystarcza, łączymy je za pomocą operatorów logicznych.
@@ -200,6 +213,10 @@ WHERE (miasto = 'Bydgoszcz' OR miasto = 'Toruń')
 > ⚠️ **Pułapki CKE:**  
 > 1. **Powtarzaj nazwę kolumny!** Zapis `WHERE miasto = 'Bydgoszcz' OR 'Toruń'` jest błędny. Zawsze pisz pełny warunek po obu stronach `OR`: `miasto = 'Bydgoszcz' OR miasto = 'Toruń'`.  
 > 2. **Kolejność wykonywania:** `AND` wiąże silniej niż `OR` (jak mnożenie przed dodawaniem). Jeśli w jednym zapytaniu łączysz `AND` i `OR`, **zawsze zamykaj `OR` w nawiasach**.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_06_05_SG.pdf`** *(baza: `fotografia`)* – **Zapytanie 1:** łączenie dwóch warunków operatorem `AND` (papier matowy oraz liczba odbitek `> 100`).
+* **`inf_03_2025_06_12_SG.pdf`** *(baza: `medica`)* – **Zapytanie 4:** łączenie warunków operatorem `OR` (w opisie słowo `'zdrowie'` albo `'opieką'`).
 
 ## 4. Porównywanie tekstów (`LIKE`, `LEFT`, `RIGHT`)
 
@@ -281,6 +298,10 @@ FROM towary;
 > 2. **Zawsze `LIKE`, nigdy `=`!** Zapis `WHERE nazwa = '%farba%'` będzie szukał produktu, który dosłownie nazywa się `%farba%`, i zwróci pustą tabelę.  
 > 3. **Wielkość liter:** W domyślnym kodowaniu w phpMyAdmin (`utf8_polish_ci` / `utf8mb4_general_ci`) operator `LIKE` **nie rozróżnia** wielkości liter (`'k%'` znajdzie zarówno *Kowalski*, jak i *kowalski*).
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_01_02_SG.pdf`** *(baza: `przewozy`)* – **Zapytanie 1 i 2:** wzorce `LIKE 'A%'` (imiona rozpoczynające się od litery `A`) oraz `LIKE '%mebli%'` (w nazwie zadania zawiera się słowo `mebli`).
+* **`inf_03_2025_06_01_SG.pdf`** *(baza: `gry`)* – **Zapytanie 2:** wycinanie początku tekstu funkcją `LEFT()` (pierwsze 100 znaków opisu). *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiła funkcja `RIGHT()`.)*
+
 ## 5. Porządkowanie wyników (`ORDER BY`, `LIMIT`, `DISTINCT`, `RAND()`)
 
 Domyślnie baza zwraca wszystkie pasujące wiersze (włącznie z powtórzeniami) w kolejności, w jakiej zostały zapisane. Do uporządkowania i oczyszczenia wyniku służą: `ORDER BY`, `LIMIT` oraz `DISTINCT`.
@@ -359,6 +380,10 @@ FROM pojazdy;
 > 3. **„Najdroższy” / „Najtańszy” bez funkcji agregujących:** Częsty trik CKE — zamiast `MAX()` można posortować malejąco i wziąć `LIMIT 1` (np. `ORDER BY cena DESC LIMIT 1`).  
 > 4. **`DISTINCT` działa na cały wiersz:** Jeśli napiszesz `SELECT DISTINCT id, marka`, to ponieważ każde `id` jest inne, duplikaty marek w ogóle nie znikną. Wypisuj w `SELECT` tylko te kolumny, których powtórzeń chcesz się pozbyć.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_01_12_SG.pdf`** *(baza: `piekarnia`)* – **Zapytanie 2:** `DISTINCT` + `ORDER BY ... DESC` (unikalne rodzaje wyrobów posortowane malejąco).
+* **`inf_03_2025_01_10_SG.pdf`** *(baza: `szachy`)* – **Zapytanie 1 i 2:** sortowanie malejące po rankingu (`ORDER BY ranking DESC`) oraz losowanie 2 rekordów (`ORDER BY RAND() LIMIT 2`).
+
 ## 6. Obliczenia w `SELECT` i aliasy (`AS`)
 
 SQL pozwala wykonywać działania matematyczne bezpośrednio na wartościach z kolumn (`+`, `-`, `*`, `/`). Żeby wynikowa kolumna nie miała brzydkiego nagłówka typu `cena / pojemnosc`, nadajemy jej własną nazwę — **alias** za pomocą słowa kluczowego **`AS`**.
@@ -409,6 +434,10 @@ FROM towary;
 > 1. **Kropka zamiast przecinka:** W liczbach dziesiętnych SQL używa wyłącznie kropki (`0.9`, a nie `0,9` — przecinek oddziela kolejne kolumny w `SELECT`).  
 > 2. **Spacja w aliasie bez cudzysłowu:** Zapis `AS cena jednostkowa` wyrzuci błąd składni. Jeśli w nazwie aliasu jest spacja, **musisz** użyć `'cena jednostkowa'` lub `"cena jednostkowa"`.  
 > 3. **Dokładność nazwy:** Alias musi być przepisany co do znaku z treści polecenia (z zachowaniem wielkich liter i polskich znaków, np. `'Średnia cena'`).
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2023_01_01_SG.pdf`** *(baza: `malarz`)* – **Zapytanie 2:** dzielenie kolumn (`cena / pojemnosc`) z aliasem ze spacją `'cena jednostkowa'`.
+* **`inf_03_2024_06_02_SG.pdf`** *(baza: `chat`)* – **Zapytanie 2:** obliczenie średniego roku urodzenia z zaokrągleniem w dół i aliasem `'Średni rok urodzenia'`.
 
 ## 7. Funkcje agregujące i grupowanie (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP BY`, `HAVING`)
 
@@ -536,6 +565,10 @@ HAVING SUM(kwota) >= 500;
 > 2. **Brak `GROUP BY` przy zwykłej kolumnie:** Jeśli w `SELECT` masz zwykłą kolumnę i funkcję (np. `SELECT marka, COUNT(*)`), ale zapomnisz o `GROUP BY marka`, baza zgniecie wszystko w jeden losowy wiersz lub wyrzuci błąd.  
 > 3. **`COUNT(*)` vs `COUNT(kolumna)`:** `COUNT(*)` liczy wszystkie wiersze (również z pustymi polami `NULL`), natomiast `COUNT(telefon)` zliczy tylko te wiersze, które mają wpisany numer telefonu (pominie `NULL`).
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_12_SG.pdf`** *(baza: `rowery`)* – **Zapytanie 2:** `MIN`, `AVG`, `MAX` z grupowaniem `GROUP BY` dla każdego producenta i aliasami (`'najtańszy'`, `'średnia cena'`, `'najdroższy'`).
+* **`inf_03_2024_06_06_SG.pdf`** *(baza: `konferencja`)* – **Zapytanie 2:** trzy agregacje w jednym zapytaniu (`AVG`, `SUM`, `COUNT`) z aliasami ze spacjami. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiła klauzula `HAVING`.)*
+
 ## 8. Relacje i łączenie tabel (`INNER JOIN`, `LEFT JOIN`)
 
 W bazach danych informacje są rozbite na kilka tabel (np. osobno `klienci`, osobno `ksztalty`), żeby nie powtarzać tych samych danych. Gdy polecenie CKE zawiera zdanie ***„Należy posłużyć się relacją”*** lub prosi o kolumny z dwóch różnych tabel, musisz połączyć je za pomocą **`JOIN`**.
@@ -655,6 +688,10 @@ LEFT JOIN Wynik ON Zlecenie.id = Wynik.idZlecenia;
 > 1. **Niejednoznaczna nazwa kolumny (`Column 'id' in field list is ambiguous`):** Jeśli obie łączone tabele mają kolumnę o tej samej nazwie (np. `id`, `nazwa`, `data`), **musisz** poprzedzić ją nazwą tabeli (np. `Zlecenie.data`), inaczej SQL wyrzuci błąd.  
 > 2. **Łączenie `id = id`:** Zapis `ON klienci.id = ksztalty.id` nie wyrzuci błędu składni, ale połączy przypadkowych ludzi z przypadkowymi kształtami! Zawsze sprawdzaj na diagramie nazwę klucza obcego (`ksztalty_id`, `idZlecenia`).  
 > 3. **Kolejność w `LEFT JOIN`:** Ma znaczenie! `A LEFT JOIN B` zachowa wszystkie wiersze z tabeli **A**. Jeśli zamienisz je miejscami, wynik będzie inny.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_08_SG.pdf`** *(baza: `bazagier`)* – **Zapytanie 2 i 3:** `LEFT JOIN` z `GROUP BY` (wszyscy producenci, nawet z zerową liczbą gier) oraz złożone łączenie 3 tabel (`gry`, `producenci`, `wydawcy`).
+* **`inf_03_2026_06_10_SG.pdf`** *(baza: `laboratorium`)* – **Zapytanie 4:** łączenie 3 tabel (`Pacjent` – `Zlecenie` – `Wynik`) z użyciem `LEFT JOIN` (wszystkie zlecenia niezależnie od tego, czy mają wynik).
 
 ## 9. Modyfikacja danych i struktury (`INSERT`, `UPDATE`, `DELETE`, `ALTER TABLE`, `CREATE TABLE`)
 
@@ -779,6 +816,10 @@ CREATE TABLE promocje (
 > 2. **`VARCHAR` bez rozmiaru:** Zapis `nazwa VARCHAR` wyrzuci błąd — `VARCHAR` **zawsze** wymaga podania limitu znaków w nawiasie (np. `VARCHAR(50)`). Jeśli nie ma podanego limitu w poleceniu, bezpieczniej użyć `TEXT`.  
 > 3. **Kolejność wartości w `INSERT`:** Wartości w `VALUES (...)` muszą dokładnie odpowiadać kolejnością i liczbą kolumnom wypisanym po nazwie tabeli.
 
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2025_06_04_SG.pdf`** *(baza: `przewozy`)* – **Zapytanie 2 i 3:** wstawianie nowego rekordu (`INSERT INTO`) oraz usuwanie wskazanego wiersza (`DELETE FROM ... WHERE id_zadania = 2`).
+* **`inf_03_2023_01_03_SG.pdf`** *(baza: `kwiaciarnia`)* – **Zapytanie 4:** tworzenie nowej tabeli `klienci` (`CREATE TABLE` z `AUTO_INCREMENT`, `PRIMARY KEY`, `NOT NULL`, `VARCHAR(15)`).
+
 ## 10. Widoki / perspektywy (`CREATE VIEW`)
 
 Widok (w arkuszach CKE nazywany też **perspektywą**) to po prostu **zapisane na stałe zapytanie `SELECT`**, które zachowuje się jak wirtualna tabela. Nie kopiuje danych — za każdym razem, gdy go otwierasz, pobiera aktualne wyniki z oryginalnej tabeli.
@@ -815,6 +856,9 @@ WHERE id_pomieszczenia = 1;
 > 1. **Najpierw przetestuj sam `SELECT`!** Zanim dopiszesz `CREATE VIEW ... AS`, uruchom samo zapytanie `SELECT`, żeby upewnić się, że zwraca poprawne wyniki.  
 > 2. **Nie zapomnij o słowie `AS`:** Po nazwie widoku **zawsze** musi stać `AS` (bez niego SQL wyrzuci błąd składni).  
 > 3. **Sprawdzenie efektu:** Po utworzeniu widoku pojawi się on w lewym panelu phpMyAdmin w zakładce **Widoki** — możesz go też odpytać jak zwykłą tabelę: `SELECT * FROM pomieszczenie1;`.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2026_06_03_SG.pdf`** *(baza: `sklep`)* – **Zapytanie 2 i 3:** utworzenie widoku (perspektywy) `komody` (`CREATE VIEW ... AS`) dla kategorii równej 3 oraz wykorzystanie tego widoku w kolejnym zapytaniu `SELECT` do obliczenia `AVG`, `MIN` i `MAX`.
 
 ## 11. Użytkownicy i uprawnienia (`CREATE USER`, `GRANT`, `REVOKE`)
 
@@ -895,3 +939,7 @@ REVOKE UPDATE ON sklep.towary FROM 'kierownik'@'localhost';
 > 2. **`GRANT ... TO` vs `REVOKE ... FROM`:** Nadajemy uprawnienia **komuś** (`TO`), ale odbieramy **od kogoś** (`FROM`).  
 > 3. **Wielkość liter w haśle:** Hasło jest wrażliwe na wielkość liter — przepisz je co do znaku z arkusza (włącznie ze znakami specjalnymi typu `!`, `@`, `#`).  
 > 4. **Kropka i gwiazdka (`baza.*`):** Jeśli polecenie dotyczy całej bazy (wszystkich tabel), pisz `nazwa_bazy.*`, a nie samo `nazwa_bazy`.
+
+### 📝 Arkusze do przećwiczenia
+* **`inf_03_2022_06_02_SG.pdf`** *(baza: `samochody`)* – **Zapytanie 4 i 5:** utworzenie użytkownika (`CREATE USER 'jan'@'localhost'`) oraz nadanie praw (`GRANT SELECT, INSERT, UPDATE`) do tabeli `samochody`.
+* **`inf_03_2024_01_05_SG.pdf`** *(baza: `salon`)* – **Zapytanie 3 i 4:** utworzenie użytkownika (`CREATE USER 'kosmetyczka'@'localhost'`) oraz nadanie uprawnień (`GRANT SELECT, UPDATE`) do tabeli `salon.uslugi`. *(Uwaga: w analizowanym zbiorze 80 arkuszy nie wystąpiło polecenie `REVOKE`.)*
