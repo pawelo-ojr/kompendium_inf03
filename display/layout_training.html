@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trener układów INF.03 — Flexbox &amp; Float</title>
+    <style>
+        /* =========================================================
+           1. RESET I ZMIENNE GLOBALNE INTERFEJSU
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-panel: #ffffff;
+            --border-ui: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --radius: 10px;
+            --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================================================
+           2. GÓRNY PASEK STEROWANIA
+           ========================================================= */
+        .topbar {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-brand h1 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .topbar-badge {
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .topbar-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .task-select {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .task-select:focus {
+            border-color: #60a5fa;
+        }
+
+        /* Przełącznik trybu Flexbox | Float */
+        .mode-switch {
+            display: inline-flex;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: #cbd5e1;
+            border: none;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .mode-btn:hover:not(.active) {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-reset {
+            background: #334155;
+            color: #ffffff;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-reset:hover {
+            background: #475569;
+        }
+
+        /* =========================================================
+           3. GŁÓWNY UKŁAD 3 KOLUMN
+           ========================================================= */
+        .workspace {
+            display: grid;
+            grid-template-columns: 300px minmax(340px, 420px) minmax(380px, 1fr);
+            gap: 16px;
+            padding: 16px;
+            flex: 1;
+            align-items: start;
+        }
+
+        @media (max-width: 1180px) {
+            .workspace {
+                grid-template-columns: 1fr 1fr;
+            }
+            .panel-preview {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-ui);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .panel-subtitle {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .panel-body {
+            padding: 14px;
+        }
+
+        /* =========================================================
+           4. LEWA KOLUMNA — WZÓR EGZAMINACYJNY CKE (ILUSTRACJA 3)
+           ========================================================= */
+        .cke-frame {
+            background: #ffffff;
+            border: 2px solid #000000;
+            width: 100%;
+            min-height: 280px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            user-select: none;
+        }
+
+        .cke-box {
+            border: 1px solid #000000;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px;
+            line-height: 1.25;
+        }
+
+        .cke-container {
+            border: 1px solid #000000;
+            background: #ffffff;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .cke-container-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        /* Konkretne siatki wzorów CKE */
+        /* Układ 1: Boczny po prawej na całą wysokość */
+        .target-1 {
+            display: grid;
+            grid-template-columns: 75% 25%;
+            grid-template-rows: 58px 160px 48px;
+        }
+        .target-1 .t-header { grid-column: 1; grid-row: 1; }
+        .target-1 .t-main   { grid-column: 1; grid-row: 2; }
+        .target-1 .t-aside  { grid-column: 2; grid-row: 1 / 3; }
+        .target-1 .t-footer { grid-column: 1 / 3; grid-row: 3; }
+        .target-1 .t-section { flex: 1; }
+
+        /* Układ 2: Wodospady */
+        .target-2 {
+            display: flex;
+            flex-direction: column;
+        }
+        .target-2 .t-header  { height: 46px; }
+        .target-2 .t-main    { min-height: 140px; }
+        .target-2 .t-main-row {
+            display: flex;
+            flex: 1;
+            gap: 6px;
+        }
+        .target-2 .t-aside   { width: 30%; min-height: 95px; }
+        .target-2 .t-section { width: 70%; min-height: 95px; }
+        .target-2 .t-article { height: 54px; }
+        .target-2 .t-footer  { height: 42px; }
+
+        /* Układ 3: Matura */
+        .target-3 {
+            display: grid;
+            grid-template-columns: 20% 80%;
+            grid-template-rows: 48px 95px 95px 44px;
+        }
+        .target-3 .t-header { grid-column: 1 / 3; grid-row: 1; }
+        .target-3 .t-aside  { grid-column: 1; grid-row: 2 / 4; }
+        .target-3 .t-sec1   { grid-column: 2; grid-row: 2; }
+        .target-3 .t-sec2   { grid-column: 2; grid-row: 3; }
+        .target-3 .t-footer { grid-column: 1 / 3; grid-row: 4; }
+
+        /* Układ 4: Opony */
+        .target-4 {
+            display: flex;
+            flex-direction: column;
+        }
+        .target-4 .t-main {
+            min-height: 230px;
+        }
+        .target-4 .t-main-grid {
+            display: grid;
+            grid-template-columns: 40% 60%;
+            grid-template-rows: 92px 92px;
+            gap: 6px;
+            flex: 1;
+        }
+        .target-4 .t-aside { grid-column: 1; grid-row: 1 / 3; }
+        .target-4 .t-sec1  { grid-column: 2; grid-row: 1; }
+        .target-4 .t-sec2  { grid-column: 2; grid-row: 2; }
+        .target-4 .t-footer { height: 48px; }
+
+        /* Układ 5: Lotnisko */
+        .target-5 {
+            display: flex;
+            flex-direction: column;
+        }
+        .target-5 .t-row-top {
+            display: flex;
+            height: 68px;
+        }
+        .target-5 .t-b1 { width: 25%; }
+        .target-5 .t-b2 { width: 50%; }
+        .target-5 .t-b3 { width: 25%; }
+        .target-5 .t-main { height: 130px; }
+        .target-5 .t-row-bot {
+            display: flex;
+            height: 60px;
+        }
+        .target-5 .t-f1, .target-5 .t-f2 { width: 50%; }
+
+        /* Legenda wymiarów pod wzorem */
+        .legend-box {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .legend-box h3 {
+            margin: 0 0 6px 0;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+        }
+
+        .legend-list {
+            margin: 0;
+            padding-left: 16px;
+            font-size: 0.82rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* =========================================================
+           5. ŚRODKOWA KOLUMNA — DRZEWO HTML I EDYCJA
+           ========================================================= */
+        .tree-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-wrap {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-wrap:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-wrap:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: var(--accent);
+        }
+
+        .btn-clear-sel {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-clear-sel:hover:not(:disabled) {
+            background: #cbd5e1;
+        }
+
+        .btn-clear-sel:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: #e2e8f0;
+        }
+
+        .error-banner {
+            display: none;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .error-banner.visible {
+            display: block;
+        }
+
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tree-branch {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tree-children {
+            margin-left: 18px;
+            padding-left: 10px;
+            border-left: 2px solid #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tree-node {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 10px;
+            transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+        }
+
+        .tree-node.is-body {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .tree-node.is-div {
+            background: #faf5ff;
+            border-style: dashed;
+            border-width: 1.5px;
+        }
+
+        .tree-node.is-hovered {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+            background: #eff6ff;
+        }
+
+        .tree-node-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .tree-node-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .tree-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .tag-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 2px 6px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .is-body .tag-pill {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .is-div .tag-pill {
+            background: #7c3aed;
+            color: #ffffff;
+        }
+
+        .node-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-unwrap {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .btn-unwrap:hover {
+            background: #fecaca;
+        }
+
+        .tree-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding-left: 2px;
+        }
+
+        .ctrl-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+        }
+
+        .ctrl-item span {
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .ctrl-item select {
+            border: none;
+            background: transparent;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+            padding: 2px 0;
+        }
+
+        .ctrl-warn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff7ed;
+            color: #9a3412;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            cursor: help;
+        }
+
+        /* =========================================================
+           6. PRAWA KOLUMNA — BLOK PRACY (PODGLĄD NA ŻYWO)
+           ========================================================= */
+        .preview-stage-wrapper {
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 360px;
+        }
+
+        .preview-body-tab {
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: #0f172a;
+            padding: 2px 8px;
+            border-radius: 5px 5px 0 0;
+            user-select: none;
+        }
+
+        /* Płótno reprezentujące <body> — ZERO narzuconego flexa! */
+        .preview-body {
+            background: #ffffff;
+            border: 2px solid #000000;
+            width: 100%;
+            min-height: 300px;
+            position: relative;
+            padding: 0;
+            transition: box-shadow 0.12s, border-color 0.12s;
+        }
+
+        .preview-body.is-hovered {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Bloki semantyczne w podglądzie */
+        .pv-block {
+            border: 1px solid #000000;
+            position: relative;
+            padding: 6px;
+            transition: box-shadow 0.12s;
+            overflow: visible;
+        }
+
+        .pv-block.is-container {
+            padding: 26px 8px 8px 8px;
+        }
+
+        .pv-block.is-hovered {
+            box-shadow: inset 0 0 0 3px #2563eb;
+            z-index: 5;
+        }
+
+        /* Stonowane, pastelowe kolory dla tagów semantycznych */
+        .pv-tag-header  { background: #dbeafe; }
+        .pv-tag-main    { background: #f1f5f9; }
+        .pv-tag-section { background: #fef3c7; }
+        .pv-tag-aside   { background: #dcfce7; }
+        .pv-tag-article { background: #fce7f3; }
+        .pv-tag-footer  { background: #e0e7ff; }
+
+        .pv-badge {
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #334155;
+            background: rgba(255, 255, 255, 0.78);
+            padding: 1px 5px;
+            border-radius: 4px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .pv-badge.is-shrunk {
+            background: #fff7ed;
+            color: #9a3412;
+            border: 1px solid #f59e0b;
+            pointer-events: auto;
+            cursor: help;
+        }
+
+        .pv-container-header {
+            position: absolute;
+            top: 4px;
+            left: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .pv-container-title {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .pv-container-header .pv-badge {
+            position: static;
+        }
+
+        .pv-block-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* Bloki bez dzieci centrują swój tytuł w środku */
+        .pv-leaf-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #000000;
+            pointer-events: none;
+        }
+
+        /* Utworzone przez ucznia kontenery <div> — bezwymiarowa nakładka */
+        .pv-div {
+            position: relative;
+            padding: 0;
+            border: none;
+            min-height: 0;
+            background: transparent;
+        }
+
+        .pv-div::after {
+            content: "";
+            position: absolute;
+            inset: var(--div-inset, 0px);
+            border: 2px dashed var(--div-color, #2563eb);
+            background: transparent;
+            pointer-events: none;
+            z-index: 10;
+            transition: background 0.12s, box-shadow 0.12s;
+        }
+
+        .pv-div.is-hovered::after {
+            background: var(--div-hover-bg, rgba(37, 99, 235, 0.14));
+            box-shadow: inset 0 0 0 2px var(--div-color, #2563eb);
+            z-index: 12;
+        }
+
+        .pv-div-label {
+            position: absolute;
+            bottom: var(--div-label-bottom, 2px);
+            right: var(--div-label-right, 4px);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.64rem;
+            line-height: 1.25;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: #ffffff;
+            background: var(--div-color, #2563eb);
+            opacity: 0.88;
+            pointer-events: none;
+            z-index: 11;
+            white-space: nowrap;
+        }
+
+        .pv-div-label.is-shrunk {
+            background: #d97706;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px #9a3412;
+            opacity: 1;
+            pointer-events: auto;
+            cursor: help;
+        }
+
+        .pv-div.is-hovered > .pv-div-label {
+            opacity: 1;
+            z-index: 13;
+        }
+
+        /* Kolory zagnieżdżeń divów (niebieski, fioletowy, pomarańczowy, zielony) */
+        .div-depth-0 {
+            --div-color: #2563eb;
+            --div-hover-bg: rgba(37, 99, 235, 0.14);
+            --div-inset: 0px;
+            --div-label-bottom: 2px;
+            --div-label-right: 4px;
+        }
+
+        .div-depth-1 {
+            --div-color: #7c3aed;
+            --div-hover-bg: rgba(124, 58, 237, 0.14);
+            --div-inset: 3px;
+            --div-label-bottom: 19px;
+            --div-label-right: 6px;
+        }
+
+        .div-depth-2 {
+            --div-color: #ea580c;
+            --div-hover-bg: rgba(234, 88, 12, 0.14);
+            --div-inset: 6px;
+            --div-label-bottom: 36px;
+            --div-label-right: 8px;
+        }
+
+        .div-depth-3 {
+            --div-color: #16a34a;
+            --div-hover-bg: rgba(22, 163, 74, 0.14);
+            --div-inset: 9px;
+            --div-label-bottom: 53px;
+            --div-label-right: 10px;
+        }
+
+        .preview-hint {
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         GÓRNY PASEK STEROWANIA
+         ========================================================= -->
+    <header class="topbar">
+        <div class="topbar-brand">
+            <span class="topbar-badge">INF.03</span>
+            <h1>Trener układów — Flexbox &amp; Float</h1>
+        </div>
+
+        <div class="topbar-controls">
+            <div class="control-group">
+                <label for="taskSelect">Układ:</label>
+                <select id="taskSelect" class="task-select"></select>
+            </div>
+
+            <div class="control-group">
+                <label>Tryb:</label>
+                <div class="mode-switch" role="group" aria-label="Wybór trybu CSS">
+                    <button type="button" id="btnModeFlex" class="mode-btn active">Flexbox</button>
+                    <button type="button" id="btnModeFloat" class="mode-btn">Float</button>
+                </div>
+            </div>
+
+            <button type="button" id="btnReset" class="btn-reset">Resetuj układ</button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         3 STREFY ROBOCZE
+         ========================================================= -->
+    <main class="workspace">
+
+        <!-- LEWA KOLUMNA: WZÓR EGZAMINACYJNY -->
+        <section class="panel panel-target">
+            <div class="panel-header">
+                <h2>Wzór egzaminacyjny (Cel)</h2>
+                <span class="panel-subtitle">Ilustracja CKE</span>
+            </div>
+            <div class="panel-body">
+                <div id="targetSchema"></div>
+                <div class="legend-box">
+                    <h3>Domyślne wymiary bloków</h3>
+                    <ul id="targetLegend" class="legend-list"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ŚRODKOWA KOLUMNA: STRUKTURA HTML I EDYCJA -->
+        <section class="panel panel-editor">
+            <div class="panel-header">
+                <h2>Struktura HTML i edycja</h2>
+                <span id="activeModeLabel" class="panel-subtitle">Tryb: Flexbox</span>
+            </div>
+            <div class="panel-body">
+                <div class="tree-toolbar">
+                    <button type="button" id="btnWrap" class="btn-wrap">Zapakuj zaznaczone w &lt;div&gt;</button>
+                    <button type="button" id="btnClearSel" class="btn-clear-sel">Odznacz</button>
+                </div>
+                <div id="errorBanner" class="error-banner" role="alert"></div>
+                <div id="treeContainer" class="tree-container"></div>
+            </div>
+        </section>
+
+        <!-- PRAWA KOLUMNA: BLOK PRACY (PODGLĄD NA ŻYWO) -->
+        <section class="panel panel-preview">
+            <div class="panel-header">
+                <h2>Blok pracy (Podgląd na żywo)</h2>
+                <span class="panel-subtitle">Porównaj wizualnie ze wzorem</span>
+            </div>
+            <div class="panel-body">
+                <div class="preview-stage-wrapper">
+                    <div id="previewCanvas"></div>
+                </div>
+                <p class="preview-hint">
+                    Najedź kursorem na dowolny blok w drzewie lub na podglądzie, aby podświetlić jego odpowiednik.
+                    Utworzone <strong>&lt;div&gt;</strong> są zaznaczone kolorową przerywaną ramką bez zmiany wymiarów bloków w środku.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================
+           1. DEFINICJE 5 KLASYCZNYCH UKŁADÓW EGZAMINACYJNYCH CKE
+           ========================================================= */
+        const WIDTH_OPTIONS = ['100%', '80%', '75%', '70%', '60%', '50%', '40%', '30%', '25%', '20%', 'auto'];
+
+        const TASKS = [
+            {
+                id: 'uklad-1',
+                name: 'Układ 1: Boczny po prawej na całą wysokość',
+                legend: [
+                    'Blok nagłówkowy (&lt;header&gt;): 75%',
+                    'Blok główny (&lt;main&gt;): 75% (zawiera Blok sekcji: 100%)',
+                    'Blok boczny (&lt;aside&gt;): 25% (wysokość = nagłówek + główny)',
+                    'Blok stopki (&lt;footer&gt;): 100%'
+                ],
+                targetHtml: `
+                    <div class="cke-frame target-1">
+                        <div class="cke-box t-header">Blok nagłówkowy</div>
+                        <div class="cke-container t-main">
+                            <div class="cke-container-label">Blok główny</div>
+                            <div class="cke-box t-section">Blok sekcji</div>
+                        </div>
+                        <div class="cke-box t-aside">Blok<br>boczny</div>
+                        <div class="cke-box t-footer">Blok stopki</div>
+                    </div>
+                `,
+                createTree: () => ({
+                    id: 'body',
+                    type: 'body',
+                    tag: 'body',
+                    label: 'Strona główna',
+                    styles: createDefaultStyles('body'),
+                    children: [
+                        createBlock('h1', 'header', 'Blok nagłówkowy', '75%', '65px', false),
+                        createBlock('m1', 'main', 'Blok główny', '75%', '175px', true, [
+                            createBlock('s1', 'section', 'Blok sekcji', '100%', '139px', false)
+                        ], true),
+                        createBlock('a1', 'aside', 'Blok boczny', '25%', '240px', false),
+                        createBlock('f1', 'footer', 'Blok stopki', '100%', '55px', false)
+                    ]
+                })
+            },
+            {
+                id: 'uklad-2',
+                name: 'Układ 2: Wodospady (INF.03-02-26.06)',
+                legend: [
+                    'Blok nagłówkowy (&lt;header&gt;): 100%',
+                    'Blok główny (&lt;main&gt;): 100% (zawiera Boczny: 30% i Sekcję: 70%)',
+                    'Blok artykułu (&lt;article&gt;): 100%',
+                    'Blok stopki (&lt;footer&gt;): 100%'
+                ],
+                targetHtml: `
+                    <div class="cke-frame target-2">
+                        <div class="cke-box t-header">Blok nagłówkowy</div>
+                        <div class="cke-container t-main">
+                            <div class="cke-container-label">Blok główny</div>
+                            <div class="t-main-row">
+                                <div class="cke-box t-aside">Blok<br>boczny</div>
+                                <div class="cke-box t-section">Blok sekcji</div>
+                            </div>
+                        </div>
+                        <div class="cke-box t-article">Blok artykułu</div>
+                        <div class="cke-box t-footer">Blok stopki</div>
+                    </div>
+                `,
+                createTree: () => ({
+                    id: 'body',
+                    type: 'body',
+                    tag: 'body',
+                    label: 'Strona główna',
+                    styles: createDefaultStyles('body'),
+                    children: [
+                        createBlock('h1', 'header', 'Blok nagłówkowy', '100%', '55px', false),
+                        createBlock('m1', 'main', 'Blok główny', '100%', '166px', true, [
+                            createBlock('a1', 'aside', 'Blok boczny', '30%', '130px', false),
+                            createBlock('s1', 'section', 'Blok sekcji', '70%', '130px', false)
+                        ], true),
+                        createBlock('ar1', 'article', 'Blok artykułu', '100%', '70px', false),
+                        createBlock('f1', 'footer', 'Blok stopki', '100%', '50px', false)
+                    ]
+                })
+            },
+            {
+                id: 'uklad-3',
+                name: 'Układ 3: Matura (INF.03-04-26.01)',
+                legend: [
+                    'Blok nagłówkowy (&lt;header&gt;): 100%',
+                    'Blok boczny (&lt;aside&gt;): 20% (wysokość = 2 sekcje)',
+                    'Pierwszy blok sekcji (&lt;section&gt;): 80%',
+                    'Drugi blok sekcji (&lt;section&gt;): 80%',
+                    'Blok stopki (&lt;footer&gt;): 100%'
+                ],
+                targetHtml: `
+                    <div class="cke-frame target-3">
+                        <div class="cke-box t-header">Blok nagłówkowy</div>
+                        <div class="cke-box t-aside">Blok<br>boczny</div>
+                        <div class="cke-box t-sec1">Pierwszy blok sekcji</div>
+                        <div class="cke-box t-sec2">Drugi blok sekcji</div>
+                        <div class="cke-box t-footer">Blok stopki</div>
+                    </div>
+                `,
+                createTree: () => ({
+                    id: 'body',
+                    type: 'body',
+                    tag: 'body',
+                    label: 'Strona główna',
+                    styles: createDefaultStyles('body'),
+                    children: [
+                        createBlock('h1', 'header', 'Blok nagłówkowy', '100%', '55px', false),
+                        createBlock('a1', 'aside', 'Blok boczny', '20%', '220px', false),
+                        createBlock('s1', 'section', 'Pierwszy blok sekcji', '80%', '110px', false),
+                        createBlock('s2', 'section', 'Drugi blok sekcji', '80%', '110px', false),
+                        createBlock('f1', 'footer', 'Blok stopki', '100%', '50px', false)
+                    ]
+                })
+            },
+            {
+                id: 'uklad-4',
+                name: 'Układ 4: Opony (INF.03-11-25.06)',
+                legend: [
+                    'Blok główny (&lt;main&gt;): 100% (kontener)',
+                    'Blok boczny (&lt;aside&gt;): 40% (wysokość = 2 sekcje)',
+                    'Sekcja 1 (&lt;section&gt;): 60%',
+                    'Sekcja 2 (&lt;section&gt;): 60%',
+                    'Blok stopki (&lt;footer&gt;): 100%'
+                ],
+                targetHtml: `
+                    <div class="cke-frame target-4">
+                        <div class="cke-container t-main">
+                            <div class="cke-container-label">Blok główny</div>
+                            <div class="t-main-grid">
+                                <div class="cke-box t-aside">Blok<br>boczny</div>
+                                <div class="cke-box t-sec1">Sekcja 1</div>
+                                <div class="cke-box t-sec2">Sekcja 2</div>
+                            </div>
+                        </div>
+                        <div class="cke-box t-footer">Blok stopki</div>
+                    </div>
+                `,
+                createTree: () => ({
+                    id: 'body',
+                    type: 'body',
+                    tag: 'body',
+                    label: 'Strona główna',
+                    styles: createDefaultStyles('body'),
+                    children: [
+                        createBlock('m1', 'main', 'Blok główny', '100%', '266px', true, [
+                            createBlock('a1', 'aside', 'Blok boczny', '40%', '230px', false),
+                            createBlock('s1', 'section', 'Sekcja 1', '60%', '115px', false),
+                            createBlock('s2', 'section', 'Sekcja 2', '60%', '115px', false)
+                        ], true),
+                        createBlock('f1', 'footer', 'Blok stopki', '100%', '55px', false)
+                    ]
+                })
+            },
+            {
+                id: 'uklad-5',
+                name: 'Układ 5: Lotnisko (EE.09-05-21.01)',
+                legend: [
+                    'Baner 1 (&lt;section&gt;): 25%',
+                    'Baner 2 (&lt;section&gt;): 50%',
+                    'Baner 3 (&lt;section&gt;): 25%',
+                    'Blok główny (&lt;main&gt;): 100%',
+                    'Stopka 1 (&lt;footer&gt;): 50% | Stopka 2 (&lt;footer&gt;): 50%'
+                ],
+                targetHtml: `
+                    <div class="cke-frame target-5">
+                        <div class="t-row-top">
+                            <div class="cke-box t-b1">Baner 1</div>
+                            <div class="cke-box t-b2">Baner 2</div>
+                            <div class="cke-box t-b3">Baner 3</div>
+                        </div>
+                        <div class="cke-box t-main">Blok główny</div>
+                        <div class="t-row-bot">
+                            <div class="cke-box t-f1">Stopka 1</div>
+                            <div class="cke-box t-f2">Stopka 2</div>
+                        </div>
+                    </div>
+                `,
+                createTree: () => ({
+                    id: 'body',
+                    type: 'body',
+                    tag: 'body',
+                    label: 'Strona główna',
+                    styles: createDefaultStyles('body'),
+                    children: [
+                        createBlock('b1', 'section', 'Baner 1', '25%', '75px', false),
+                        createBlock('b2', 'section', 'Baner 2', '50%', '75px', false),
+                        createBlock('b3', 'section', 'Baner 3', '25%', '75px', false),
+                        createBlock('m1', 'main', 'Blok główny', '100%', '135px', false),
+                        createBlock('f1', 'footer', 'Stopka 1', '50%', '70px', false),
+                        createBlock('f2', 'footer', 'Stopka 2', '50%', '70px', false)
+                    ]
+                })
+            }
+        ];
+
+        /* =========================================================
+           2. STAN APLIKACJI I FUNKCJE POMOCNICZE MODELU
+           ========================================================= */
+        let state = {
+            taskId: TASKS[0].id,
+            mode: 'flex', // 'flex' lub 'float'
+            root: null,
+            selectedIds: new Set(),
+            divCounter: 0,
+            hoveredId: null
+        };
+
+        function createDefaultStyles(type, defaultWidth = null) {
+            return {
+                display: 'block',
+                flexDirection: 'row',
+                float: 'none',
+                clear: 'none',
+                width: type === 'div' ? '100%' : (type === 'block' ? (defaultWidth || '100%') : null)
+            };
+        }
+
+        function createBlock(id, tag, label, defaultWidth, defaultHeight, isContainer, children = [], useMinHeight = false) {
+            return {
+                id,
+                type: 'block',
+                tag,
+                label,
+                defaultWidth,
+                defaultHeight,
+                isContainer,
+                useMinHeight,
+                styles: createDefaultStyles('block', defaultWidth),
+                children
+            };
+        }
+
+        function getCurrentTask() {
+            return TASKS.find(t => t.id === state.taskId) || TASKS[0];
+        }
+
+        function loadTask(taskId) {
+            state.taskId = taskId;
+            state.divCounter = 0;
+            state.selectedIds.clear();
+            state.hoveredId = null;
+            state.root = getCurrentTask().createTree();
+            hideError();
+            renderAll();
+        }
+
+        /* Czyszczenie wszystkich ustawień CSS przy zmianie trybu Flex <-> Float */
+        function clearAllStyles(node) {
+            node.styles = createDefaultStyles(node.type, node.defaultWidth);
+            if (node.children) {
+                node.children.forEach(clearAllStyles);
+            }
+        }
+
+        function switchMode(newMode) {
+            if (state.mode === newMode) return;
+            state.mode = newMode;
+            clearAllStyles(state.root);
+            hideError();
+            renderAll();
+        }
+
+        /* =========================================================
+           3. OPERACJE NA DRZEWIE (SZUKANIE, PAKOWANIE, ROZPAKOWANIE)
+           ========================================================= */
+        function findNodeAndParent(targetId, current = state.root, parent = null) {
+            if (current.id === targetId) {
+                return { node: current, parent };
+            }
+            if (current.children) {
+                for (const child of current.children) {
+                    const found = findNodeAndParent(targetId, child, current);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        function showError(msg) {
+            const banner = document.getElementById('errorBanner');
+            banner.textContent = msg;
+            banner.classList.add('visible');
+        }
+
+        function hideError() {
+            const banner = document.getElementById('errorBanner');
+            banner.textContent = '';
+            banner.classList.remove('visible');
+        }
+
+        function wrapSelectedInDiv() {
+            hideError();
+            const ids = Array.from(state.selectedIds);
+
+            if (ids.length === 0) {
+                showError('Zaznacz najpierw co najmniej jeden blok, który chcesz zapakować w <div>.');
+                return;
+            }
+
+            // Sprawdzenie, czy wszystkie zaznaczone mają tego samego rodzica
+            let commonParent = null;
+            const indices = [];
+
+            for (const id of ids) {
+                const found = findNodeAndParent(id);
+                if (!found || !found.parent) {
+                    showError('Nie można zapakować elementu <body>.');
+                    return;
+                }
+                if (commonParent === null) {
+                    commonParent = found.parent;
+                } else if (commonParent !== found.parent) {
+                    showError('Możesz zapakować w <div> tylko sąsiadujące ze sobą bloki na tym samym poziomie struktury HTML.');
+                    return;
+                }
+                indices.push(commonParent.children.indexOf(found.node));
+            }
+
+            // Sprawdzenie, czy wybrane indeksy sąsiadują bezpośrednio ze sobą
+            indices.sort((a, b) => a - b);
+            for (let i = 1; i < indices.length; i++) {
+                if (indices[i] !== indices[i - 1] + 1) {
+                    showError('Możesz zapakować w <div> tylko sąsiadujące ze sobą bloki na tym samym poziomie struktury HTML.');
+                    return;
+                }
+            }
+
+            // Utworzenie nowego kontenera <div> i przeniesienie zaznaczonych dzieci
+            state.divCounter += 1;
+            const startIndex = indices[0];
+            const count = indices.length;
+            const movedChildren = commonParent.children.splice(startIndex, count);
+
+            const newDiv = {
+                id: 'div-' + state.divCounter,
+                type: 'div',
+                tag: 'div',
+                label: 'div #' + state.divCounter,
+                styles: createDefaultStyles('div'),
+                children: movedChildren
+            };
+
+            commonParent.children.splice(startIndex, 0, newDiv);
+            state.selectedIds.clear();
+            renderAll();
+        }
+
+        function unwrapDiv(divId) {
+            hideError();
+            const found = findNodeAndParent(divId);
+            if (!found || !found.parent || found.node.type !== 'div') return;
+
+            const parent = found.parent;
+            const index = parent.children.indexOf(found.node);
+            parent.children.splice(index, 1, ...found.node.children);
+            state.selectedIds.delete(divId);
+            renderAll();
+        }
+
+        /* =========================================================
+           4. PODŚWIETLANIE ODPOWIEDNIKÓW (HOVER DRZEWO <-> PODGLĄD)
+           ========================================================= */
+        function applyHoverHighlight(nodeId) {
+            if (state.hoveredId === nodeId) return;
+
+            if (state.hoveredId) {
+                const prevTree = document.querySelector(`[data-tree-id="${state.hoveredId}"]`);
+                const prevPv = document.querySelector(`[data-pv-id="${state.hoveredId}"]`);
+                if (prevTree) prevTree.classList.remove('is-hovered');
+                if (prevPv) prevPv.classList.remove('is-hovered');
+            }
+
+            state.hoveredId = nodeId;
+
+            if (nodeId) {
+                const nextTree = document.querySelector(`[data-tree-id="${nodeId}"]`);
+                const nextPv = document.querySelector(`[data-pv-id="${nodeId}"]`);
+                if (nextTree) nextTree.classList.add('is-hovered');
+                if (nextPv) nextPv.classList.add('is-hovered');
+            }
+        }
+
+        function updateToolbarState() {
+            const count = state.selectedIds.size;
+            const btnWrap = document.getElementById('btnWrap');
+            const btnClear = document.getElementById('btnClearSel');
+
+            btnWrap.disabled = count === 0;
+            btnWrap.textContent = count > 0
+                ? `Zapakuj (${count}) w <div>`
+                : 'Zapakuj zaznaczone w <div>';
+            btnClear.disabled = count === 0;
+        }
+
+        function getFlexRowOverflowSum(node) {
+            if (
+                state.mode !== 'flex' ||
+                node.styles.display !== 'flex' ||
+                node.styles.flexDirection !== 'row' ||
+                !node.children ||
+                node.children.length === 0
+            ) {
+                return null;
+            }
+
+            let total = 0;
+            for (const child of node.children) {
+                const w = child.styles.width || child.defaultWidth;
+                if (typeof w === 'string' && w.endsWith('%')) {
+                    total += parseFloat(w) || 0;
+                }
+            }
+
+            return total > 100 ? Math.round(total) : null;
+        }
+
+        function refreshFlexRowWarnings(node = state.root) {
+            if (!node) return;
+
+            const controlsEl = document.querySelector(`[data-tree-id="${node.id}"] .tree-controls`);
+            if (controlsEl) {
+                let warnEl = controlsEl.querySelector('.ctrl-warn');
+                const overflowSum = getFlexRowOverflowSum(node);
+
+                if (overflowSum !== null) {
+                    if (!warnEl) {
+                        warnEl = document.createElement('span');
+                        warnEl.className = 'ctrl-warn';
+                        controlsEl.appendChild(warnEl);
+                    }
+                    warnEl.textContent = `⚠ suma: ${overflowSum}% (flex-shrink)`;
+                    warnEl.title = 'Suma szerokości dzieci w wierszu flex przekracza 100%, dlatego Flexbox automatycznie je ściska.';
+                } else if (warnEl) {
+                    warnEl.remove();
+                }
+            }
+
+            if (node.children) {
+                for (const child of node.children) {
+                    refreshFlexRowWarnings(child);
+                }
+            }
+        }
+
+        /* =========================================================
+           5. RENDEROWANIE INTERFEJSU
+           ========================================================= */
+        function renderAll() {
+            renderTopbarState();
+            renderTarget();
+            renderTree();
+            renderPreview();
+        }
+
+        function renderTopbarState() {
+            document.getElementById('btnModeFlex').classList.toggle('active', state.mode === 'flex');
+            document.getElementById('btnModeFloat').classList.toggle('active', state.mode === 'float');
+            document.getElementById('activeModeLabel').textContent =
+                state.mode === 'flex' ? 'Tryb: Flexbox' : 'Tryb: Float';
+        }
+
+        function renderTarget() {
+            const task = getCurrentTask();
+            document.getElementById('targetSchema').innerHTML = task.targetHtml;
+            document.getElementById('targetLegend').innerHTML =
+                task.legend.map(item => `<li>${item}</li>`).join('');
+        }
+
+        /* Renderowanie drzewa struktury HTML (środkowa kolumna) */
+        function renderTree() {
+            const container = document.getElementById('treeContainer');
+            container.innerHTML = '';
+            container.appendChild(buildTreeBranch(state.root));
+            updateToolbarState();
+            refreshFlexRowWarnings();
+        }
+
+        function buildTreeBranch(node) {
+            const branch = document.createElement('div');
+            branch.className = 'tree-branch';
+
+            const card = document.createElement('div');
+            card.className = 'tree-node';
+            if (node.type === 'body') card.classList.add('is-body');
+            if (node.type === 'div') card.classList.add('is-div');
+            card.dataset.treeId = node.id;
+
+            card.addEventListener('mouseenter', (e) => {
+                e.stopPropagation();
+                applyHoverHighlight(node.id);
+            });
+            card.addEventListener('mouseleave', (e) => {
+                e.stopPropagation();
+                if (state.hoveredId === node.id) applyHoverHighlight(null);
+            });
+
+            // Górny wiersz węzła: checkbox, tag, nazwa, przycisk Rozpakuj
+            const topRow = document.createElement('div');
+            topRow.className = 'tree-node-top';
+
+            const leftPart = document.createElement('div');
+            leftPart.className = 'tree-node-left';
+
+            if (node.type !== 'body') {
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.className = 'tree-checkbox';
+                cb.checked = state.selectedIds.has(node.id);
+                cb.title = 'Zaznacz do zapakowania w <div>';
+                cb.addEventListener('change', () => {
+                    if (cb.checked) {
+                        state.selectedIds.add(node.id);
+                    } else {
+                        state.selectedIds.delete(node.id);
+                    }
+                    hideError();
+                    updateToolbarState();
+                });
+                leftPart.appendChild(cb);
+            }
+
+            const tagPill = document.createElement('span');
+            tagPill.className = 'tag-pill';
+            tagPill.textContent = `<${node.tag}>`;
+            leftPart.appendChild(tagPill);
+
+            const title = document.createElement('span');
+            title.className = 'node-title';
+            title.textContent = node.label;
+            leftPart.appendChild(title);
+
+            topRow.appendChild(leftPart);
+
+            if (node.type === 'div') {
+                const btnUnwrap = document.createElement('button');
+                btnUnwrap.type = 'button';
+                btnUnwrap.className = 'btn-unwrap';
+                btnUnwrap.textContent = 'Rozpakuj';
+                btnUnwrap.addEventListener('click', () => unwrapDiv(node.id));
+                topRow.appendChild(btnUnwrap);
+            }
+
+            card.appendChild(topRow);
+
+            // Kontrolki CSS właściwe dla aktywnego trybu
+            const controls = buildNodeControls(node);
+            if (controls.children.length > 0) {
+                card.appendChild(controls);
+            }
+
+            branch.appendChild(card);
+
+            // Rekurencyjne renderowanie dzieci (wcięcie hierarchii)
+            if (node.children && node.children.length > 0) {
+                const childrenWrap = document.createElement('div');
+                childrenWrap.className = 'tree-children';
+                for (const child of node.children) {
+                    childrenWrap.appendChild(buildTreeBranch(child));
+                }
+                branch.appendChild(childrenWrap);
+            }
+
+            return branch;
+        }
+
+        function createSelectControl(labelText, options, currentValue, onChange) {
+            const wrap = document.createElement('label');
+            wrap.className = 'ctrl-item';
+
+            const span = document.createElement('span');
+            span.textContent = labelText + ':';
+            wrap.appendChild(span);
+
+            const sel = document.createElement('select');
+            for (const opt of options) {
+                const optionEl = document.createElement('option');
+                optionEl.value = opt;
+                optionEl.textContent = opt;
+                if (opt === currentValue) optionEl.selected = true;
+                sel.appendChild(optionEl);
+            }
+            sel.addEventListener('change', () => onChange(sel.value));
+            wrap.appendChild(sel);
+
+            return wrap;
+        }
+
+        function buildNodeControls(node) {
+            const controls = document.createElement('div');
+            controls.className = 'tree-controls';
+
+            if (state.mode === 'flex') {
+                // display: block | flex
+                controls.appendChild(
+                    createSelectControl('display', ['block', 'flex'], node.styles.display, (val) => {
+                        node.styles.display = val;
+                        renderTree();
+                        renderPreview();
+                    })
+                );
+
+                // flex-direction: row | column (tylko gdy display === 'flex')
+                if (node.styles.display === 'flex') {
+                    controls.appendChild(
+                        createSelectControl('flex-direction', ['row', 'column'], node.styles.flexDirection, (val) => {
+                            node.styles.flexDirection = val;
+                            refreshFlexRowWarnings();
+                            renderPreview();
+                        })
+                    );
+                }
+
+                // Lista szerokości dla bloków i utworzonych <div> (nie dla <body>)
+                if (node.type !== 'body') {
+                    controls.appendChild(
+                        createSelectControl('width', WIDTH_OPTIONS, node.styles.width, (val) => {
+                            node.styles.width = val;
+                            refreshFlexRowWarnings();
+                            renderPreview();
+                        })
+                    );
+                }
+            } else {
+                // Tryb FLOAT (nie dla <body>)
+                if (node.type !== 'body') {
+                    controls.appendChild(
+                        createSelectControl('float', ['none', 'left', 'right'], node.styles.float, (val) => {
+                            node.styles.float = val;
+                            renderPreview();
+                        })
+                    );
+
+                    controls.appendChild(
+                        createSelectControl('clear', ['none', 'both'], node.styles.clear, (val) => {
+                            node.styles.clear = val;
+                            renderPreview();
+                        })
+                    );
+
+                    controls.appendChild(
+                        createSelectControl('width', WIDTH_OPTIONS, node.styles.width, (val) => {
+                            node.styles.width = val;
+                            renderPreview();
+                        })
+                    );
+                }
+            }
+
+            return controls;
+        }
+
+        /* =========================================================
+           6. RENDEROWANIE PODGLĄDU NA ŻYWO (PRAWA KOLUMNA)
+           ========================================================= */
+        function renderPreview() {
+            const canvas = document.getElementById('previewCanvas');
+            canvas.innerHTML = '';
+
+            const bodyTab = document.createElement('div');
+            bodyTab.className = 'preview-body-tab';
+            bodyTab.textContent = '<body>';
+            canvas.appendChild(bodyTab);
+
+            const bodyEl = document.createElement('div');
+            bodyEl.className = 'preview-body';
+            bodyEl.dataset.pvId = state.root.id;
+
+            bodyEl.addEventListener('mouseenter', (e) => {
+                e.stopPropagation();
+                applyHoverHighlight(state.root.id);
+            });
+            bodyEl.addEventListener('mouseleave', (e) => {
+                e.stopPropagation();
+                if (state.hoveredId === state.root.id) applyHoverHighlight(null);
+            });
+
+            // Aplikowanie stylów <body> w trybie Flexbox
+            if (state.mode === 'flex') {
+                bodyEl.style.display = state.root.styles.display;
+                if (state.root.styles.display === 'flex') {
+                    bodyEl.style.flexDirection = state.root.styles.flexDirection;
+                }
+            } else {
+                // Zapewnia, że ramka <body> obejmuje pływające dzieci
+                bodyEl.style.display = 'flow-root';
+            }
+
+            for (const child of state.root.children) {
+                bodyEl.appendChild(buildPreviewElement(child, state.root, 0));
+            }
+
+            canvas.appendChild(bodyEl);
+            updateRenderedWidthBadges();
+        }
+
+        function updateRenderedWidthBadges() {
+            if (!state.root) return;
+
+            function measureChildren(parentNode) {
+                if (!parentNode.children || parentNode.children.length === 0) return;
+
+                const parentEl = document.querySelector(`[data-pv-id="${parentNode.id}"]`);
+                if (!parentEl) return;
+
+                const cs = getComputedStyle(parentEl);
+                const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+                const parentContentWidth = parentEl.clientWidth - padX;
+                if (parentContentWidth <= 0) return;
+
+                const parentIsFlexRow =
+                    state.mode === 'flex' &&
+                    parentNode.styles.display === 'flex' &&
+                    parentNode.styles.flexDirection === 'row';
+
+                for (const child of parentNode.children) {
+                    const childEl = document.querySelector(`[data-pv-id="${child.id}"]`);
+                    if (!childEl) continue;
+
+                    const actualPct = Math.round((childEl.getBoundingClientRect().width / parentContentWidth) * 100);
+                    const declaredWidth = child.styles.width || child.defaultWidth;
+
+                    let labelEl = null;
+                    if (child.type === 'div') {
+                        labelEl = childEl.querySelector(':scope > .pv-div-label');
+                    } else if (child.isContainer) {
+                        labelEl = childEl.querySelector(':scope > .pv-container-header > .pv-badge');
+                    } else {
+                        labelEl = childEl.querySelector(':scope > .pv-badge');
+                    }
+
+                    if (labelEl) {
+                        if (declaredWidth === 'auto') {
+                            labelEl.classList.remove('is-shrunk');
+                            labelEl.removeAttribute('title');
+                            labelEl.textContent = child.type === 'div'
+                                ? `${child.label} (auto · ${actualPct}%)`
+                                : `<${child.tag}> auto · ${actualPct}%`;
+                        } else if (typeof declaredWidth === 'string' && declaredWidth.endsWith('%')) {
+                            const declaredPct = parseFloat(declaredWidth);
+                            const isFlexShrunk = parentIsFlexRow && Math.abs(actualPct - declaredPct) >= 2;
+
+                            if (isFlexShrunk) {
+                                labelEl.classList.add('is-shrunk');
+                                labelEl.title = `Flexbox automatycznie ścisnął ten element (flex-shrink): ustawiono ${declaredWidth}, realnie zajmuje ${actualPct}% szerokości rodzica, bo suma szerokości w wierszu przekracza 100%.`;
+                                labelEl.textContent = child.type === 'div'
+                                    ? `⚠ ${child.label} (${declaredWidth} → realnie ${actualPct}%)`
+                                    : `⚠ <${child.tag}> ${declaredWidth} (realnie ${actualPct}%)`;
+                            } else {
+                                labelEl.classList.remove('is-shrunk');
+                                labelEl.removeAttribute('title');
+                                labelEl.textContent = child.type === 'div'
+                                    ? `${child.label} (${declaredWidth})`
+                                    : `<${child.tag}> ${declaredWidth}`;
+                            }
+                        }
+                    }
+
+                    measureChildren(child);
+                }
+            }
+
+            measureChildren(state.root);
+        }
+
+        function buildPreviewElement(node, parentNode, divDepth) {
+            const el = document.createElement('div');
+            el.dataset.pvId = node.id;
+
+            el.addEventListener('mouseenter', (e) => {
+                e.stopPropagation();
+                applyHoverHighlight(node.id);
+            });
+            el.addEventListener('mouseleave', (e) => {
+                e.stopPropagation();
+                if (state.hoveredId === node.id) {
+                    applyHoverHighlight(parentNode ? parentNode.id : null);
+                }
+            });
+
+            if (node.type === 'div') {
+                /* --- Utworzony przez ucznia <div> --- */
+                el.className = `pv-div div-depth-${divDepth % 4}`;
+
+                const lbl = document.createElement('span');
+                lbl.className = 'pv-div-label';
+                lbl.textContent = `${node.label} (${node.styles.width})`;
+                el.appendChild(lbl);
+
+                // Szerokość <div>
+                el.style.width = node.styles.width;
+
+                if (state.mode === 'flex') {
+                    el.style.display = node.styles.display;
+                    if (node.styles.display === 'flex') {
+                        el.style.flexDirection = node.styles.flexDirection;
+                    }
+                    // Jeśli <div> ma width: auto i leży w kontenerze flex-direction: row -> flex: 1
+                    if (
+                        node.styles.width === 'auto' &&
+                        parentNode.styles.display === 'flex' &&
+                        parentNode.styles.flexDirection === 'row'
+                    ) {
+                        el.style.flex = '1';
+                    }
+                } else {
+                    // Tryb Float — flow-root zapobiega zapadaniu się <div> wokół pływających dzieci
+                    el.style.display = 'flow-root';
+                    el.style.float = node.styles.float;
+                    el.style.clear = node.styles.clear;
+                }
+
+                for (const child of node.children) {
+                    el.appendChild(buildPreviewElement(child, node, divDepth + 1));
+                }
+            } else {
+                /* --- Oryginalny blok semantyczny z zadania --- */
+                el.className = `pv-block pv-tag-${node.tag}`;
+
+                const effectiveWidth = node.styles.width || node.defaultWidth;
+                const badgeText = `<${node.tag}> ${effectiveWidth}`;
+
+                if (node.isContainer) {
+                    el.classList.add('is-container');
+                    const header = document.createElement('div');
+                    header.className = 'pv-container-header';
+
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'pv-container-title';
+                    titleSpan.textContent = node.label;
+                    header.appendChild(titleSpan);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'pv-badge';
+                    badge.textContent = badgeText;
+                    header.appendChild(badge);
+
+                    el.appendChild(header);
+                } else {
+                    const badge = document.createElement('span');
+                    badge.className = 'pv-badge';
+                    badge.textContent = badgeText;
+                    el.appendChild(badge);
+                }
+
+                el.style.width = effectiveWidth;
+
+                // Wysokość bloku
+                if (node.useMinHeight) {
+                    el.style.minHeight = node.defaultHeight;
+                } else {
+                    el.style.height = node.defaultHeight;
+                }
+
+                // Style trybu Flexbox lub Float
+                if (state.mode === 'flex') {
+                    el.style.display = node.styles.display;
+                    if (node.styles.display === 'flex') {
+                        el.style.flexDirection = node.styles.flexDirection;
+                    }
+                } else {
+                    el.style.display = node.isContainer ? 'flow-root' : 'block';
+                    el.style.float = node.styles.float;
+                    el.style.clear = node.styles.clear;
+                }
+
+                // Zawartość: dzieci lub sam wyśrodkowany napis
+                if (node.children && node.children.length > 0) {
+                    for (const child of node.children) {
+                        el.appendChild(buildPreviewElement(child, node, divDepth));
+                    }
+                } else {
+                    const leaf = document.createElement('div');
+                    leaf.className = 'pv-leaf-content';
+                    leaf.textContent = node.label;
+                    el.appendChild(leaf);
+                }
+            }
+
+            return el;
+        }
+
+        /* =========================================================
+           7. INICJALIZACJA I PODPIĘCIE ZDARZEŃ
+           ========================================================= */
+        function init() {
+            const taskSelect = document.getElementById('taskSelect');
+            for (const task of TASKS) {
+                const opt = document.createElement('option');
+                opt.value = task.id;
+                opt.textContent = task.name;
+                taskSelect.appendChild(opt);
+            }
+
+            taskSelect.addEventListener('change', (e) => loadTask(e.target.value));
+            document.getElementById('btnModeFlex').addEventListener('click', () => switchMode('flex'));
+            document.getElementById('btnModeFloat').addEventListener('click', () => switchMode('float'));
+            document.getElementById('btnReset').addEventListener('click', () => loadTask(state.taskId));
+            document.getElementById('btnWrap').addEventListener('click', wrapSelectedInDiv);
+            document.getElementById('btnClearSel').addEventListener('click', () => {
+                state.selectedIds.clear();
+                hideError();
+                renderTree();
+            });
+
+            loadTask(TASKS[0].id);
+            updateToolbarState();
+
+            const previewCanvas = document.getElementById('previewCanvas');
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => updateRenderedWidthBadges());
+                ro.observe(previewCanvas);
+            } else {
+                window.addEventListener('resize', updateRenderedWidthBadges);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
